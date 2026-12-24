@@ -845,7 +845,7 @@ ${V.context(st)}`;
       ta = useRef(null);
     useEffect(() => {
       const b = box.current;
-      if (b) b.scrollTop = b.scrollHeight;
+      if (b) b.scrollTop = st.chat.length || live != null ? b.scrollHeight : 0; // leerer Verlauf beginnt mit der Begrüßung
     }, [st.chat.length, live && live.length > 0]);
     useEffect(() => {
       if (n.ask && !asked.current) {
