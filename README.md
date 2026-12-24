@@ -1,0 +1,61 @@
+# VITALIS – Training, Ernährung und Erholung nach Dienstplan
+
+Sport-App auf Deutsch für Menschen mit wechselnden Diensten: Trainingsplan in freien Zeitfenstern, geführte Workouts, Ernährung mit Rezepten und Einkaufsliste, Schlaf und Readiness, Krankheitspause mit langsamem Wiedereinstieg, Auswertungen. Ohne Konto und ohne Server, alle Berechnungen laufen auf dem Gerät.
+
+**App öffnen:** https://benshtl.github.io/vitalis/
+
+## Zwei Fassungen
+
+1. **In Claude** (Artifact): Das Profil liegt privat im Claude-Konto. KI-Coach, Rezepte und Fotoschätzung mit Claude, Trainings aus Strava und das iPhone-Widget gibt es nur hier.
+2. **Als eigenständige Web-App** (Ordner `docs/`): Lässt sich auf dem iPhone oder Android-Handy zum Home-Bildschirm hinzufügen und läuft danach auch **offline**. Das Profil liegt nur auf dem Gerät, der Coach antwortet nach festen Regeln.
+
+Beide entstehen aus demselben Quelltext in `src/` und speichern getrennt. Mit dem **Sicherungscode** (Profil → Sicherungscode) wandert der Stand hin und zurück.
+
+## Als App aufs Handy
+
+1. https://benshtl.github.io/vitalis/ auf dem iPhone in **Safari** öffnen → **Teilen** → **Zum Home-Bildschirm**, „Als Web-App öffnen“ eingeschaltet lassen. Auf Android in Chrome: Menü → **App installieren**.
+2. VITALIS über das neue Symbol öffnen. Die App dort hat einen eigenen Speicher, deshalb erst ablegen und dann einrichten.
+3. Stand aus Claude mitnehmen: dort *Profil → Sicherungscode → Code kopieren*, in der App *Stand aus Claude übernehmen → Code einfügen*.
+
+## Was der Sicherungscode macht
+
+Er enthält das eigene Profil gepackt als Text, ohne den Chat mit dem Coach. Beim Einfügen vergleicht VITALIS Eintrag für Eintrag mit dem Bestand auf dem Gerät und dem letzten gemeinsamen Stand:
+
+- Was nur auf einer Seite neu oder geändert ist, bleibt erhalten. Was auf einer Seite gelöscht und auf der anderen unverändert ist, entfällt.
+- Wurde dasselbe auf beiden Seiten geändert, gilt der Code.
+- Dasselbe Training, auf beiden Seiten eingetragen, wird zu einem.
+
+Vor der Übernahme zeigt eine Vorschau, was sich ändert, danach lässt sich der Schritt rückgängig machen. Der Code enthält persönliche Daten und gehört nicht in fremde Hände.
+
+## Daten
+
+- In diesem Repository liegen nur der Quelltext und ein erfundenes Demo-Profil.
+- Die Web-App lädt nichts von fremden Servern und sendet nichts. Eine Content-Security-Policy in der Seite stellt das sicher.
+- „Dienstplan aktualisieren“ öffnet auf Wunsch einen Chat in der Claude-App. Übernommen wird erst, was man hier einfügt und bestätigt.
+- VITALIS stellt keine Diagnosen und ersetzt keine ärztliche Beratung. Formeln, Quellen und Grenzen stehen in der App unter *Profil → Berechnungsgrundlagen*.
+
+## Entwickeln
+
+```bash
+npm install
+npm run build   # baut die Web-App aus src/ nach docs/
+npm test        # Zeitlogik, Planung über viele Tage, Krankheitspause, Sicherungscode
+npm start       # docs/ lokal ansehen
+```
+
+GitHub Pages: *Settings → Pages → Deploy from a branch → main, Ordner /docs*. Jede neue Fassung bekommt eine Kennung aus ihrem Inhalt. Installierte Apps laden sie im Hintergrund und bieten „Neu laden“ an.
+
+## Aufbau
+
+- `src/` – die App: klassische Skripte ohne Bauschritt, React und htm. Die Fassung in Claude läuft direkt aus diesem Ordner.
+  - `core.js`, `engine-time.js`, `engine-plan.js`, `engine-body.js`, `engine-ill.js` – Datum und Dienste, Trainingsplanung, Belastung und Energie, Krankheitspause.
+  - `store.js` – Datenbestand, Speicherung, Navigation. `transfer.js` – Sicherungscode. `widgets.js` – Tagesplan für das iPhone-Widget.
+  - `home.js`, `training.js`, `live.js`, `calendar.js`, `nutrition.js`, `recovery.js`, `insights.js`, `coach.js`, `profile.js`, `onboarding.js` – die Bereiche.
+  - `foods.js`, `recipes.js`, `exercises.js`, `figures.js`, `art.js` – Inhalte und eigene Zeichnungen.
+  - `dienstplan.md`, `widget.md` – Abläufe für Claude im Chat, nur für die Fassung in Claude.
+- `web/` – nur für die Web-App: Installation, Offline-Betrieb, Aktualisierung, Dateien.
+- `assets/` – Symbole, Schriften und Lizenzen.
+
+## Freie Bausteine
+
+React, htm, ZXing und Tabler Icons, Schriften Archivo und Geist. Die Lizenztexte stehen in `assets/lizenzen.txt`.

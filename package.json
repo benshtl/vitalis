@@ -1,0 +1,19 @@
+{
+  "name": "vitalis",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "VITALIS – Training, Ernährung und Erholung nach deinem Dienstplan. Web-App auf Deutsch.",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npx --yes serve docs",
+    "test": "node test/zeit.cjs && node test/tage.cjs && node test/krank.cjs && node test/code.cjs"
+  },
+  "devDependencies": {
+    "@zxing/library": "0.21.3",
+    "esbuild": "^0.25.0",
+    "htm": "3.1.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}
