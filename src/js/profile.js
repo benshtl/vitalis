@@ -80,6 +80,26 @@
           offline: ['cloudoff', 'Keine Verbindung. Änderungen liegen in diesem Browser.', 'c-orange'],
         }[S.state] || ['cloud', 'Verbindung wird hergestellt', ''];
 
+  /* Farbschema: kleine Vorschau in den Farben des jeweiligen Schemas, unabhängig davon, welches gerade gilt */
+  const Look = ({ s, set }) => {
+    const now = s.scheme === 'ivory' ? 'ivory' : 'lime';
+    return html`<div class="fd"><span class="lb">Farbschema</span><div class="grid2" role="radiogroup" aria-label="Farbschema">${[
+      ['lime', 'Lime', 'Dunkel oder hell'],
+      ['ivory', 'Elfenbein', 'Petrol und Koralle'],
+    ].map(
+      ([k, t, x]) =>
+        html`<button key=${k} type="button" class="sk" role="radio" aria-checked=${k === now} onClick=${() => set('scheme', k)}><span class="skf"><span class="skv" data-vt=${V.lookOf({ theme: s.theme, scheme: k })} aria-hidden="true"><i class="a"></i><span class="b"><i></i><i></i></span><i class="tk s" style=${{ '--p': 62 }}></i></span></span><span class="row g6"><span class="f1 col"><span class="md">${t}</span><span class="xs mu">${x}</span></span>${k === now && html`<span class="li fn"><${Icon} n="check" s="20" w="2.4"/></span>`}</span></button>`,
+    )}</div></div>
+    ${
+      now === 'ivory'
+        ? html`<p class="sm mu">Elfenbein ist immer hell. Eine dunkle Ansicht gibt es im Schema „Lime“.</p>`
+        : html`<div class="fd"><span class="lb">Helligkeit</span><${Seg} label="Helligkeit" v=${s.theme} on=${v => set('theme', v)} o=${[
+            ['dark', 'Dunkel'],
+            ['light', 'Hell'],
+            ['auto', 'Automatisch'],
+          ]}/></div>`
+    }`;
+  };
   V.views.profile = () => {
     const st = V.useSt(),
       S = V.useSync(),
@@ -153,11 +173,7 @@
       <${Item} icon="food" t="Ernährung" s=${[V.DIETS[p.diet.style], ...p.diet.allergies.map(a => 'ohne ' + V.ALLERGENS[a])].join(', ')} chev onClick=${() => nav.push('edit', { sec: 'food' })}/>
       <${Item} icon="flame" t="Energie- und Makroziele" s=${p.targets && p.targets.on ? 'Eigene Zielwerte aktiv' : 'Täglich berechnet'} chev onClick=${() => nav.sheet('targets', { d: D.today() })}/></div></section>
     <section class="col g12"><${Head} t="Dienst und Kalender"/><div class="card ls"><${Item} icon="work" t="Arbeit und Dienst" s=${{ fixed: 'Feste Zeiten', shift: 'Schichtdienst', irr: 'Unregelmäßig', none: 'Ohne feste Zeiten' }[p.avail.job || (p.avail.shift ? 'shift' : 'none')]} chev onClick=${() => nav.push('edit', { sec: 'duty' })}/><${Item} icon="clip" t="Dienstplan" s="Eintragen, importieren, bestätigen" chev onClick=${() => nav.push('roster')}/><${Item} icon="tag" t="Dienstarten und Erkennung" s="Zeiten, Begriffe, Dienstsport" chev onClick=${() => nav.push('types')}/><${Item} icon="calev" t="Kalender" chev onClick=${() => nav.push('calendar', { view: 'month' })}/></div></section></div>
-    <div class="col"><section class="col g12"><${Head} t="Verbindungen"/><div class="card ls"><${Item} icon="download" t="Strava" s=${V.stravaText(st, sv)} chev onClick=${() => nav.push('strava')}/>${V.widgetText(st) && html`<${Item} icon="widget" t="iPhone-Widget" s=${V.widgetText(st)} chev onClick=${() => nav.sheet('widget')}/>`}<${Item} icon=${V.WEB ? 'spark' : 'homeadd'} t=${V.WEB ? 'VITALIS in Claude' : 'VITALIS als eigene App'} s=${V.WEB ? 'Mit KI-Coach, Strava und Widget' : 'Web-App für den Home-Bildschirm, auch offline'} chev onClick=${() => nav.sheet('versions')}/></div></section>${V.InstallCard && html`<${V.InstallCard}/>`}<section class="col g12"><${Head} t="Darstellung"/><div class="card col g16"><div class="fd"><span class="lb">Farbschema</span><${Seg} label="Farbschema" v=${s.theme} on=${v => set('theme', v)} o=${[
-      ['dark', 'Dunkel'],
-      ['light', 'Hell'],
-      ['auto', 'Automatisch'],
-    ]}/></div>
+    <div class="col"><section class="col g12"><${Head} t="Verbindungen"/><div class="card ls"><${Item} icon="download" t="Strava" s=${V.stravaText(st, sv)} chev onClick=${() => nav.push('strava')}/>${V.widgetText(st) && html`<${Item} icon="widget" t="iPhone-Widget" s=${V.widgetText(st)} chev onClick=${() => nav.sheet('widget')}/>`}<${Item} icon=${V.WEB ? 'spark' : 'homeadd'} t=${V.WEB ? 'VITALIS in Claude' : 'VITALIS als eigene App'} s=${V.WEB ? 'Mit KI-Coach, Strava und Widget' : 'Web-App für den Home-Bildschirm, auch offline'} chev onClick=${() => nav.sheet('versions')}/></div></section>${V.InstallCard && html`<${V.InstallCard}/>`}<section class="col g12"><${Head} t="Darstellung"/><div class="card col g16"><${Look} s=${s} set=${set}/>
       <${Chips} l="Kennzahlen" sm v=${s.detail} on=${v => set('detail', v)} o=${[
         ['auto', 'Nach Erfahrung'],
         ['simple', 'Wesentliches'],

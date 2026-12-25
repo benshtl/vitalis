@@ -526,6 +526,6 @@
       )
         nav.sheet('genPlan');
     };
-    return html`<${Page} t=${V.SECS[k]} narrow><${C} p=${p} up=${up} er=${er} st=${st}/><div style=${{ position: 'sticky', bottom: 82, zIndex: 6 }}><${Btn} k="p" w disabled=${!dirty} onClick=${save}>${dirty ? 'Änderungen speichern' : 'Keine Änderungen'}<//></div><//>`;
+    return html`<${Page} t=${V.SECS[k]} narrow><${C} p=${p} up=${up} er=${er} st=${st}/><div style=${{ position: 'sticky', bottom: 82, zIndex: 6, borderRadius: 16, background: 'var(--bg)' }}><${Btn} k="p" w disabled=${!dirty} onClick=${save}>${dirty ? 'Änderungen speichern' : 'Keine Änderungen'}<//></div><//>`;
   };
 })();

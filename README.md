@@ -11,6 +11,8 @@ Sport-App auf Deutsch für Menschen mit wechselnden Diensten: Trainingsplan in f
 
 Beide entstehen aus demselben Quelltext in `src/` und speichern getrennt. Mit dem **Sicherungscode** (Profil → Sicherungscode) wandert der Stand hin und zurück.
 
+Zwei Farbschemata stehen unter *Profil → Darstellung* zur Wahl: **Lime** (dunkel, hell oder automatisch) und **Elfenbein** (hell, mit Petrolgrün und Korallenorange).
+
 ## Als App aufs Handy
 
 1. https://benshtl.github.io/vitalis/ auf dem iPhone in **Safari** öffnen → **Teilen** → **Zum Home-Bildschirm**, „Als Web-App öffnen“ eingeschaltet lassen. Auf Android in Chrome: Menü → **App installieren**.
@@ -48,6 +50,7 @@ GitHub Pages: *Settings → Pages → Deploy from a branch → main, Ordner /doc
 ## Aufbau
 
 - `src/` – die App: klassische Skripte ohne Bauschritt, React und htm. Die Fassung in Claude läuft direkt aus diesem Ordner.
+  - `look.js` – stellt vor dem ersten Bild das gewählte Farbschema ein. Die Farben selbst stehen am Anfang von `css/app.css`.
   - `core.js`, `engine-time.js`, `engine-plan.js`, `engine-body.js`, `engine-ill.js` – Datum und Dienste, Trainingsplanung, Belastung und Energie, Krankheitspause.
   - `store.js` – Datenbestand, Speicherung, Navigation. `transfer.js` – Sicherungscode. `widgets.js` – Tagesplan für das iPhone-Widget.
   - `home.js`, `training.js`, `live.js`, `calendar.js`, `nutrition.js`, `recovery.js`, `insights.js`, `coach.js`, `profile.js`, `onboarding.js` – die Bereiche.

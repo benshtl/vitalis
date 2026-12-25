@@ -62,7 +62,7 @@
     html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth=${w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" class=${cx('fn', c)} ...${r}><path d=${V.ICONS[n] || V.ICONS.circle}/></svg>`);
   /* Marke: sieben Teilstriche, deren Unterkante ein V bildet */
   ui.Mark = ({ s = 26 }) =>
-    html`<svg width=${s} height=${s} viewBox="0 0 26 26" aria-hidden="true">${[9, 15, 20, 24, 20, 15, 9].map((l, i) => html`<rect key=${i} x=${1 + i * 3.7} y="1" width="1.95" height=${l} rx=".6" fill="currentColor"/>`)}</svg>`;
+    html`<svg width=${s} height=${s} viewBox="0 0 26 26" aria-hidden="true">${[9, 15, 20, 24, 20, 15, 9].map((l, i) => html`<rect key=${i} x=${1 + i * 3.7} y="1" width="1.95" height=${l} rx=".6" fill=${i === 3 ? 'var(--mk,currentColor)' : 'currentColor'}/>`)}</svg>`;
   ui.Btn = ({ k = '', icon, children, class: c, sm, w, ...r }) =>
     html`<button type="button" class=${cx('btn', k, sm && 'sm', w && 'w', c)} ...${r}>${icon && html`<${Icon} n=${icon} s=${sm ? 18 : 20} w="2"/>`}${children}</button>`;
   ui.IB = ({ n, label, f, s = 22, class: c, ...r }) =>
@@ -90,7 +90,7 @@
     return onClick ? html`<button type="button" class="col g4" onClick=${onClick}>${I}</button>` : html`<div class="col g4">${I}</div>`;
   };
   ui.Ticks = ({ p, c, l, s, label }) =>
-    html`<div class=${cx('tk', l && 'l', s && 's')} role="img" aria-label=${label || `${Math.round(p)} Prozent`} style=${{ '--p': V.clamp(p || 0, 0, 100), ...(c ? { '--c': `var(--${c})` } : {}) }}></div>`;
+    html`<div class=${cx('tk', l && 'l', s && 's')} role="img" aria-label=${label || `${Math.round(p)} Prozent`} style=${{ '--p': V.clamp(p || 0, 0, 100), ...(c && { '--c': `var(--${c})` }), ...(c && c !== 'c-lime' && { '--nd': 'initial' }) }}></div>`;
 
   /* ---------- Eingaben ---------- */
   let fid = 0;
@@ -281,7 +281,7 @@
           on = v != null && (i / n) * 100 <= v,
           edge = v != null && Math.abs((i / n) * 100 - v) <= 100 / n / 2,
           l = edge ? 19 : 12;
-        return html`<line key=${i} x1=${84 + Math.cos(a) * R} y1=${84 + Math.sin(a) * R} x2=${84 + Math.cos(a) * (R - l)} y2=${84 + Math.sin(a) * (R - l)} stroke=${on ? col : 'var(--s3)'} strokeWidth=${edge ? 3.6 : 2.7} strokeLinecap="round"/>`;
+        return html`<line key=${i} x1=${84 + Math.cos(a) * R} y1=${84 + Math.sin(a) * R} x2=${84 + Math.cos(a) * (R - l)} y2=${84 + Math.sin(a) * (R - l)} stroke=${on ? (edge && col === 'var(--c-lime)' ? `var(--nd,${col})` : col) : 'var(--s3)'} strokeWidth=${edge ? 3.6 : 2.7} strokeLinecap="round"/>`;
       },
     )}</svg><div class="col ctr" style=${{ position: 'absolute', inset: 0 }}><span class="num" style=${{ fontSize: big, lineHeight: 0.95 }}>${v == null ? '–' : v}</span><span class="xs mu mt4">Readiness</span></div></div>`;
   };
@@ -320,7 +320,7 @@
       T = V.sum(f, p => p.m),
       op = [0, 0.3, 0.46, 0.66, 0.86, 1],
       ht = [0, 26, 44, 62, 81, 100];
-    return html`<div class="row end" style=${{ height: H, gap: f.length > 26 ? 1 : 2 }} role="img" aria-label=${`Belastungsprofil, ${f.length} Abschnitte`}>${f.map((p, i) => html`<div key=${i} title=${`${p.t}, ${F.n(p.m, 1)} min, Zone ${p.z}`} style=${{ flex: `${p.m / T} 1 0`, height: ht[p.z] + '%', background: dark ? 'var(--on)' : 'var(--c-lime)', opacity: op[p.z], borderRadius: 3 }}></div>`)}</div>`;
+    return html`<div class="row end" style=${{ height: H, gap: f.length > 26 ? 1 : 2 }} role="img" aria-label=${`Belastungsprofil, ${f.length} Abschnitte`}>${f.map((p, i) => html`<div key=${i} title=${`${p.t}, ${F.n(p.m, 1)} min, Zone ${p.z}`} style=${{ flex: `${p.m / T} 1 0`, height: ht[p.z] + '%', background: dark ? 'var(--hon)' : 'var(--c-lime)', opacity: op[p.z], borderRadius: 3 }}></div>`)}</div>`;
   };
   ui.Fig = ({ id, t = 1, class: c = 'th', anim }) => {
     const ex = V.ex(id),

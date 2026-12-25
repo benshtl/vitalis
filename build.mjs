@@ -11,10 +11,12 @@ const root = path.dirname(new URL(import.meta.url).pathname),
   lib = p => read('node_modules', p),
   out = {};
 
-/* ---------- Skripte: Reihenfolge wie in src/index.html, web.js vor dem App-Rahmen ---------- */
-const page = read('src/index.html'),
-  scripts = [...page.matchAll(/<script src="(js\/[\w-]+\.js)"><\/script>/g)].map(m => read('src', m[1]));
-if (scripts.length < 25) throw new Error('Skripte in src/index.html nicht gefunden');
+/* ---------- Skripte: Reihenfolge wie in src/index.html, web.js vor dem App-Rahmen.
+   look.js bleibt eine eigene Datei im Kopf, es stellt das Farbschema ein, bevor etwas zu sehen ist. ---------- */
+const START = '<script src="js/look.js"></script>',
+  [top, body, more] = read('src/index.html').split('</head>'),
+  scripts = [...(body || '').matchAll(/<script src="(js\/[\w-]+\.js)"><\/script>/g)].map(m => read('src', m[1]));
+if (more !== undefined || !top.includes(START) || scripts.length < 25) throw new Error('Skripte in src/index.html nicht gefunden');
 scripts.splice(-1, 0, read('web/web.js'));
 const target = ['es2020', 'safari16.4', 'chrome103', 'firefox113'],
   mini = async (code, loader) => (await esbuild.transform(code, { loader, minify: true, target, legalComments: 'none', charset: 'utf8' })).code;
@@ -25,6 +27,7 @@ out['app.js'] = [
   lib('htm/dist/htm.umd.js'),
   await mini(scripts.join('\n;\n'), 'js'),
 ].join('\n;\n');
+out['look.js'] = await mini(read('src/js/look.js'), 'js');
 out['barcode.js'] = lib('@zxing/library/umd/index.min.js');
 
 /* ---------- Stylesheet mit eigenen Schriften ---------- */
@@ -44,16 +47,19 @@ const head = `<meta name="description" content="Training, Ernährung und Erholun
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="VITALIS">
 <link rel="stylesheet" href="app.css">`;
-let html = page
-  .replace(/<meta name="claude:search"[^>]*>\n/, '')
-  .replace(/<link rel="preconnect"[^\n]*\n/, '')
-  .replace(/<link rel="stylesheet" href="https:\/\/fonts[^\n]*\n/, '')
-  .replace('<link rel="stylesheet" href="css/app.css">', head)
-  .replace(/<script[\s\S]*<\/script>/, '<script src="app.js"></script>');
-if (/https?:\/\/(fonts|cdn)|js\/core|claude:search/.test(html) || !html.includes('manifest.webmanifest'))
+const html = [
+  top
+    .replace(START, '<script src="look.js"></script>')
+    .replace(/<meta name="claude:search"[^>]*>\n/, '')
+    .replace(/<link rel="preconnect"[^\n]*\n/, '')
+    .replace(/<link rel="stylesheet" href="https:\/\/fonts[^\n]*\n/, '')
+    .replace('<link rel="stylesheet" href="css/app.css">', head),
+  body.replace(/<script[\s\S]*<\/script>/, '<script src="app.js"></script>'),
+].join('</head>');
+if (/https?:\/\/(fonts|cdn)|js\/(core|look)|claude:search/.test(html) || !html.includes('manifest.webmanifest'))
   throw new Error('src/index.html hat sich geändert, bitte build.mjs anpassen');
 out['index.html'] = html;
 

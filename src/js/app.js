@@ -82,18 +82,20 @@
     })}<text x="150" y="129" textAnchor="middle" fill="var(--ink)" fontSize="25" fontWeight="640" fontFamily="var(--ff-d)">17:00</text><text x="150" y="149" textAnchor="middle" fill="var(--ink2)" fontSize="12.5" fontFamily="var(--ff)">dein Fenster heute</text></svg>`;
   };
 
-  const themeOf = t =>
-    t !== 'auto' ? t : document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark');
-  const useTheme = t =>
+  /** Gezeigte Ansicht: „Elfenbein“ ist immer hell, „Lime“ richtet sich nach der gewählten Helligkeit */
+  V.lookOf = ({ theme: t, scheme }) =>
+    scheme === 'ivory'
+      ? 'ivory'
+      : t !== 'auto'
+        ? t
+        : document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark');
+  const useTheme = ({ theme: t, scheme }) =>
     useEffect(() => {
-      const f = () => {
-        const m = themeOf(t);
-        document.documentElement.dataset.vt = m;
-        const c = document.querySelector('meta[name=theme-color]');
-        if (c) c.content = m === 'dark' ? '#060707' : '#EDEFE9';
-      };
+      const auto = t === 'auto' && scheme !== 'ivory',
+        f = () => window.VITALIS_LOOK.set(V.lookOf({ theme: t, scheme }));
       f();
-      if (t !== 'auto') return;
+      V.ls.set('look', auto ? 'auto' : V.lookOf({ theme: t, scheme })); // für den nächsten Start, siehe look.js
+      if (!auto) return;
       const o = new MutationObserver(f),
         q = matchMedia('(prefers-color-scheme:light)');
       o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -102,7 +104,7 @@
         o.disconnect();
         q.removeEventListener('change', f);
       };
-    }, [t]);
+    }, [t, scheme]);
 
   /* Bildschirmtastatur: Eingabefeld im eigenen Scrollbereich sichtbar halten, untere Leisten über die Tastatur heben */
   const useKeyboard = () =>
@@ -181,7 +183,7 @@
       b = V.useBoot(),
       sv = V.useStrava(),
       day = V.D.iso(V.useNow(60000));
-    useTheme(st.settings.theme);
+    useTheme(st.settings);
     useEffect(() => {
       if (st.mode === 'demo' && st.demoDate && st.demoDate !== day && !n.stack.length && !n.sheets.length && !st.live) V.enterDemo();
     }, [day]); // Tageswechsel: Demo passend zum neuen Datum

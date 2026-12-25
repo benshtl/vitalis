@@ -48,7 +48,8 @@
       targets: { on: false },
     },
     settings: {
-      theme: 'dark',
+      scheme: 'lime', // Farbschema: lime oder ivory
+      theme: 'dark', // Helligkeit im Schema „Lime“: dark, light oder auto
       detail: 'auto',
       units: { w: 'kg', d: 'km', e: 'kcal' },
       hints: { training: true, nutrition: true, water: true, recovery: true, sleep: true, shift: true, event: true },

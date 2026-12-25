@@ -547,8 +547,8 @@
       s = keep || demo ? demo || ls.get('demo') : ls.get('demo');
     let d = s && s.demoDate === t && s.v === 1 ? s : null;
     if (!d) d = V.demo(t);
-    const theme = own && own.onboarded ? own.settings.theme : d.settings.theme;
-    apply({ ...d, settings: { ...d.settings, theme } });
+    const { theme, scheme } = (own && own.onboarded ? own : d).settings; // die Demo sieht aus wie das eigene Profil
+    apply({ ...d, settings: { ...d.settings, theme, scheme: scheme || 'lime' } });
     local();
     if (!keep) V.nav.reset(); // beim Start gilt der Bereich aus der Adresse
     V.setBoot('app');
@@ -556,7 +556,9 @@
   V.resetDemo = () => {
     demo = null;
     ls.del('demo');
-    apply(V.demo(D.today()));
+    const d = V.demo(D.today()),
+      { theme, scheme } = st.settings; // Farben bleiben
+    apply({ ...d, settings: { ...d.settings, theme, scheme } });
     local();
     V.nav.reset();
     V.toast('Demo-Daten zurückgesetzt');
@@ -573,7 +575,9 @@
   /** Einrichtung beginnen oder fortsetzen. Der Entwurf ist ein eigener, noch nicht fertiger Bestand. */
   V.beginSetup = fresh => {
     if (fresh || !own || own.onboarded) {
+      const { theme, scheme } = st.settings; // Farben aus der Demo bleiben
       own = V.blank();
+      Object.assign(own.settings, { theme, scheme });
       ls.del('draft');
       ls.del('peer');
     }
