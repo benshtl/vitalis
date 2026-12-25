@@ -1,13 +1,13 @@
 # VITALIS – Training, Ernährung und Erholung nach Dienstplan
 
-Sport-App auf Deutsch für Menschen mit wechselnden Diensten: Trainingsplan in freien Zeitfenstern, geführte Workouts, Ernährung mit Rezepten und Einkaufsliste, Schlaf und Readiness, Krankheitspause mit langsamem Wiedereinstieg, Auswertungen. Ohne Konto und ohne Server, alle Berechnungen laufen auf dem Gerät.
+Sport-App auf Deutsch für Menschen mit wechselnden Diensten: Trainingsplan in freien Zeitfenstern, geführte Workouts, Ernährung mit Rezepten, Einkaufsliste und Mahlzeiten, die man einfach beschreibt statt wiegt, Schlaf und Readiness, Krankheitspause mit langsamem Wiedereinstieg, Auswertungen. Ohne Konto und ohne Server, alle Berechnungen laufen auf dem Gerät.
 
 **App öffnen:** https://benshtl.github.io/vitalis/
 
 ## Zwei Fassungen
 
-1. **In Claude** (Artifact): Das Profil liegt privat im Claude-Konto. KI-Coach, Rezepte und Fotoschätzung mit Claude, Trainings aus Strava und das iPhone-Widget gibt es nur hier.
-2. **Als eigenständige Web-App** (Ordner `docs/`): Lässt sich auf dem iPhone oder Android-Handy zum Home-Bildschirm hinzufügen und läuft danach auch **offline**. Das Profil liegt nur auf dem Gerät, der Coach antwortet nach festen Regeln.
+1. **In Claude** (Artifact): Das Profil liegt privat im Claude-Konto. KI-Coach, Rezepte und die Schätzung von Mahlzeiten aus Text oder Foto mit Claude, Trainings aus Strava und das iPhone-Widget gibt es nur hier.
+2. **Als eigenständige Web-App** (Ordner `docs/`): Lässt sich auf dem iPhone oder Android-Handy zum Home-Bildschirm hinzufügen und läuft danach auch **offline**. Das Profil liegt nur auf dem Gerät, der Coach antwortet nach festen Regeln, beschriebene Mahlzeiten werden mit festen Richtwerten geschätzt.
 
 Beide entstehen aus demselben Quelltext in `src/` und speichern getrennt. Mit dem **Sicherungscode** (Profil → Sicherungscode) wandert der Stand hin und zurück.
 
@@ -29,6 +29,16 @@ Er enthält das eigene Profil gepackt als Text, ohne den Chat mit dem Coach. Bei
 
 Vor der Übernahme zeigt eine Vorschau, was sich ändert, danach lässt sich der Schritt rückgängig machen. Der Code enthält persönliche Daten und gehört nicht in fremde Hände.
 
+## Mahlzeit beschreiben
+
+Im Tagebuch genügt ein Satz wie „2 Gänsekeulen mit 3 grünen Klößen und Bratensoße“. VITALIS schätzt Mengen und Nährwerte und trägt sie ein, danach lassen sich Portion und Bestandteile anpassen.
+
+- `src/js/engine-food.js` erkennt rund 550 Speisen unter etwa 2.500 Alltagsnamen, dazu Anzahlen, Gewichte, Gläser, Scheiben, Größen, „ohne“, „geteilt“ und Tippfehler. Unbekanntes wird gemeldet, nicht geraten.
+- In Claude schätzt Claude, die Richtwerte gehen als Anhalt mit. VITALIS prüft, ob Gewicht, Nährstoffe und Energie zusammenpassen, und rechnet sonst selbst.
+- Ohne Wiegen sind 20 bis 30 % Abweichung normal. Geschätztes ist im Tagebuch gekennzeichnet.
+
+Die Speisenliste steht in `tools/gerichte.txt`, die verwendeten Nährwerte in `tools/bls-auszug.tsv`. `node tools/dishes.mjs` baut daraus `src/js/dishes.js`.
+
 ## Daten
 
 - In diesem Repository liegen nur der Quelltext und ein erfundenes Demo-Profil.
@@ -41,7 +51,7 @@ Vor der Übernahme zeigt eine Vorschau, was sich ändert, danach lässt sich der
 ```bash
 npm install
 npm run build   # baut die Web-App aus src/ nach docs/
-npm test        # Zeitlogik, Planung über viele Tage, Krankheitspause, Sicherungscode
+npm test        # Zeitlogik, Planung über viele Tage, Krankheitspause, Sicherungscode, Schätzung aus Text
 npm start       # docs/ lokal ansehen
 ```
 
@@ -54,11 +64,15 @@ GitHub Pages: *Settings → Pages → Deploy from a branch → main, Ordner /doc
   - `core.js`, `engine-time.js`, `engine-plan.js`, `engine-body.js`, `engine-ill.js` – Datum und Dienste, Trainingsplanung, Belastung und Energie, Krankheitspause.
   - `store.js` – Datenbestand, Speicherung, Navigation. `transfer.js` – Sicherungscode. `widgets.js` – Tagesplan für das iPhone-Widget.
   - `home.js`, `training.js`, `live.js`, `calendar.js`, `nutrition.js`, `recovery.js`, `insights.js`, `coach.js`, `profile.js`, `onboarding.js` – die Bereiche.
+  - `describe.js`, `engine-food.js`, `dishes.js` – Mahlzeit beschreiben: Eingabe und Ergebnis, Erkennung, Speisen mit Richtwerten.
   - `foods.js`, `recipes.js`, `exercises.js`, `figures.js`, `art.js` – Inhalte und eigene Zeichnungen.
   - `dienstplan.md`, `widget.md` – Abläufe für Claude im Chat, nur für die Fassung in Claude.
 - `web/` – nur für die Web-App: Installation, Offline-Betrieb, Aktualisierung, Dateien.
+- `tools/` – Speisenliste, Nährwertauszug und das Skript, das daraus `dishes.js` baut.
 - `assets/` – Symbole, Schriften und Lizenzen.
 
 ## Freie Bausteine
 
 React, htm, ZXing und Tabler Icons, Schriften Archivo und Geist. Die Lizenztexte stehen in `assets/lizenzen.txt`.
+
+Nährwerte der beschriebenen Mahlzeiten: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. [DOI 10.25826/Data20251217-134202-0](https://doi.org/10.25826/Data20251217-134202-0), Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Geändert: Auswahl, Alltagsnamen, gerundet, einzelne Gerichte aus mehreren Einträgen gemischt, ein eigener Richtwert für Proteinpulver. Stück- und Portionsgewichte stammen nicht aus dem BLS.

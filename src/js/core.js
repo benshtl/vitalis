@@ -3,7 +3,7 @@
 window.V = window.V || {};
 (() => {
   const V = window.V;
-  V.VERSION = '1.2';
+  V.VERSION = '1.3';
 
   /* ---------- Zwei Fassungen ----------
      VITALIS läuft als Artifact in Claude und als eigenständige Web-App. Die Web-App setzt VITALIS_WEB vor allen anderen Skripten.

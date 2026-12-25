@@ -237,7 +237,7 @@
     )}<${Toggle} l="Ton und Vibration im Training" s="Pausenende und Abschnittswechsel" v=${s.sound !== false} on=${v => set('sound', v)}/><${Toggle} l="Ansagen im Training" s="Übungen, Abschnitte und Pausenende mit der Stimme deines Geräts" v=${!!s.voice} on=${V.setVoice}/></div><p class="sm mu">VITALIS kann keine Push-Nachrichten senden. Für Erinnerungen auf dem Handy exportierst du deinen Plan als Kalenderdatei.</p><${Btn} icon="calplus" w onClick=${() => nav.sheet('icsOut')}>Trainingsplan als Kalenderdatei<//></section>
     <section class="col g12"><${Head} t="Coach und Sprache"/><div class="card col g12">${
       ai.exists
-        ? html`<${Toggle} l="Claude verwenden" s="Aus: nur regelbasierte Antworten" v=${s.ai !== false} on=${v => {
+        ? html`<${Toggle} l="Claude verwenden" s="Aus: nur regelbasierte Antworten und Schätzungen" v=${s.ai !== false} on=${v => {
             if (v && V.ai.state.off) V.ai.state.off = null;
             set('ai', v);
           }}/>`
@@ -553,12 +553,23 @@
       ],
     ],
     [
+      'Mahlzeit beschreiben',
+      () =>
+        `${V.WEB ? '' : 'In Claude teilt Claude deinen Text in Bestandteile und schätzt Mengen und Nährwerte. VITALIS gibt Richtwerte mit und prüft, ob Gewicht, Nährstoffe und Energie zusammenpassen. '}Ohne KI erkennt VITALIS rund ${V.round(V.DISHES.split('\n').length, 50)} übliche Speisen und rechnet mit durchschnittlichen Nährwerten. Stück- und Portionsgewichte sind eigene Annahmen. Ohne Wiegen sind 20 bis 30\u00a0% Abweichung normal: In einer Studie mit 195 Gerichten lag eine KI bei Fotos ohne Mengenangaben im Mittel 24 bis 31\u00a0% daneben, mit Zutaten und Mengen 14 bis 18\u00a0%. Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, Lizenz CC BY 4.0, gerundet und teils zu Gerichten gemischt.`,
+      [
+        ['Bundeslebensmittelschlüssel', 'https://blsdb.de'],
+        ['BLS 4.0, Datensatz', 'https://doi.org/10.25826/Data20251217-134202-0'],
+        ['Lizenz CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/deed.de'],
+        ['KI-Schätzung von Mahlzeiten 2025', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12655113'],
+      ],
+    ],
+    [
       'Lebensmittel',
       'Nährwerte sind gerundete Durchschnittswerte je 100 g. Produkte einzelner Hersteller weichen ab. Mikronährstoffe sind Näherungen, Produkte ohne Angaben zählen dort nicht mit.',
       [['Eisen, DGE 2024', 'https://www.aerzteblatt.de/nachrichten/150316']],
     ],
   ];
   V.views.about =
-    () => html`<${Page} t="Berechnungsgrundlagen" narrow><p class="mu">So rechnet VITALIS. Alle Werte sind Schätzungen für gesunde Erwachsene und keine Diagnosen.</p>${SRC.map(s => html`<section key=${s[0]} class="card col g10"><h2 class="h3">${s[0]}</h2><p class="sm">${s[1]}</p><div class="row wrap g8">${s[2].map(l => html`<a key=${l[1]} class="sm md row g4" href=${l[1]} target="_blank" rel="noopener noreferrer">${l[0]}<${Icon} n="ext" s="15"/></a>`)}</div></section>`)}
+    () => html`<${Page} t="Berechnungsgrundlagen" narrow><p class="mu">So rechnet VITALIS. Alle Werte sind Schätzungen für gesunde Erwachsene und keine Diagnosen.</p>${SRC.map(s => html`<section key=${s[0]} class="card col g10"><h2 class="h3">${s[0]}</h2><p class="sm">${typeof s[1] === 'function' ? s[1]() : s[1]}</p><div class="row wrap g8">${s[2].map(l => html`<a key=${l[1]} class="sm md row g4" href=${l[1]} target="_blank" rel="noopener noreferrer">${l[0]}<${Icon} n="ext" s="15"/></a>`)}</div></section>`)}
   <section class="card col g10"><h2 class="h3">Was hier nicht möglich ist</h2><ul class="col g8 sm">${[V.WEB ? 'Keine direkte Verbindung zu Garmin, Apple Health, WHOOP, Strava oder anderen Diensten. Trainings, Schlaf, HRV und Ruhepuls trägst du selbst ein, Strava gibt es in VITALIS in Claude.' : 'Keine direkte Verbindung zu Garmin, Apple Health, WHOOP oder anderen Uhren. Trainings kommen über Strava, Schlaf, HRV und Ruhepuls trägst du selbst ein.', `Kein laufender Abgleich mit Google-, Apple- oder Dienst-Kalendern. „Dienstplan aktualisieren“ im Training öffnet einen Claude-Chat, Claude liest dort deinen Handy-Kalender aus und du bestätigst das Ergebnis${V.WEB ? ', nachdem du die Antwort hier eingefügt hast' : ''}. Dazu gibt es Import und Export von Dateien.`, V.WEB ? 'Kein automatischer Abgleich mit VITALIS in Claude. Den Stand überträgst du mit dem Sicherungscode.' : 'Das iPhone-Widget ist nicht live. Claude überträgt den Plan über eine geplante Aufgabe in der Nacht oder auf Wunsch im Chat.', 'Keine Push-Nachrichten. Hinweise erscheinen in der App, Erinnerungen über die exportierte Kalenderdatei.', 'Der Barcode-Scan kennt nur Produkte, die du einmal selbst angelegt hast. Eine Produktdatenbank ist nicht angebunden.', 'Übungen zeigen animierte Zeichnungen statt Videos.'].map(x => html`<li key=${x} class="row top g8"><${Icon} n="x" s="17" c="mu2"/><span class="f1">${x}</span></li>`)}</ul></section><//>`;
 })();

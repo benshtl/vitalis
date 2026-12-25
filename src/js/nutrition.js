@@ -9,6 +9,7 @@
       return m < 630 ? 'b' : m < 870 ? 'l' : m < 1050 ? 's' : 'd';
     },
     mealO = SL.map(k => [k, V.MEALS[k][0]]);
+  V.nowMeal = nowMeal;
   const kc = x => F.n(U.e(x)),
     px = x => F.n(x, 2) + (x === 1 ? ' Portion' : ' Portionen');
   const DateNav = ({ d, set }) =>
@@ -21,6 +22,7 @@
       E = V.eaten(st, d),
       F0 = V.dayFood(st, d),
       left = T.kcal - E.kcal,
+      est = V.nSum(F0.items.filter(i => i.est).map(i => i.n)).kcal,
       plan = V.mealDay(st, d).filter(m => !m.done),
       fav = st.lib.fav,
       w7 = D.range(D.add(d, -6), 7).map(x => ({
@@ -32,7 +34,8 @@
       av = V.avg(w7.slice(0, 6), x => x.v);
     void fav;
     return html`<div class="col g20"><${DateNav} d=${d} set=${setD}/>
-    <section class="card col g16"><div class="row top sb g12"><div class="col g2"><span class="sm mu">${left >= 0 ? 'Noch übrig' : 'Über dem Ziel'}</span><${Big} v=${kc(Math.abs(left))} u=${U.el} c="n1"/><span class="sm mu">${kc(E.kcal)} von ${kc(T.kcal)} ${U.el} gegessen</span></div><button type="button" class="pill a fn" style=${{ height: 32 }} onClick=${() => nav.sheet('targets', { d })}>${T.typeName}<${Icon} n="info" s="15"/></button></div><${Ticks} l p=${(E.kcal / T.kcal) * 100} c=${E.kcal > T.kcal * 1.08 ? 'orange' : 'c-lime'} label="Kalorien"/><div class="row g12"><${V.Macro} l="Protein" v=${E.p} t=${T.p} c="c-lime"/><${V.Macro} l="Kohlenhydrate" v=${E.c} t=${T.c} c="blue"/><${V.Macro} l="Fett" v=${E.f} t=${T.f} c="orange"/></div></section>
+    <section class="card col g16"><div class="row top sb g12"><div class="col g2"><span class="sm mu">${left >= 0 ? 'Noch übrig' : 'Über dem Ziel'}</span><${Big} v=${kc(Math.abs(left))} u=${U.el} c="n1"/><span class="sm mu">${kc(E.kcal)} von ${kc(T.kcal)} ${U.el} gegessen${est > 0 && html`<br/>davon etwa ${F.n(V.round(U.e(est), 5))} geschätzt`}</span></div><button type="button" class="pill a fn" style=${{ height: 32 }} onClick=${() => nav.sheet('targets', { d })}>${T.typeName}<${Icon} n="info" s="15"/></button></div><${Ticks} l p=${(E.kcal / T.kcal) * 100} c=${E.kcal > T.kcal * 1.08 ? 'orange' : 'c-lime'} label="Kalorien"/><div class="row g12"><${V.Macro} l="Protein" v=${E.p} t=${T.p} c="c-lime"/><${V.Macro} l="Kohlenhydrate" v=${E.c} t=${T.c} c="blue"/><${V.Macro} l="Fett" v=${E.f} t=${T.f} c="orange"/></div></section>
+    <${V.Describe} d=${d}/>
     ${
       T.tr.min >= 90 &&
       html`<button type="button" class="card t row g12" onClick=${() => {
@@ -48,23 +51,27 @@
         (I.length > 0 || P.length > 0) &&
         html`<div class="card ls">${I.map(i => {
           const r = i.kind === 'recipe' && V.recipe(st, i.ref);
-          return html`<button key=${i.id} type="button" class="it" onClick=${() => nav.sheet('foodItem', { d, id: i.id })}>${r ? html`<${ui.RImg} r=${r}/>` : null}<span class="f1 col g2"><span class="md c2">${i.name}</span><span class="sm mu">${i.g ? F.n(i.g) + (i.ml ? ' ml' : ' g') + ', ' : i.x ? px(i.x) + ', ' : ''}${F.n(i.n.p)} g Protein</span></span><span class="tn fn">${kc(i.n.kcal)}</span></button>`;
+          return html`<button key=${i.id} type="button" class="it" onClick=${() => nav.sheet('foodItem', { d, id: i.id })}>${r ? html`<${ui.RImg} r=${r}/>` : null}<span class="f1 col g2"><span class="md c2">${i.name}</span><span class="sm mu">${i.g ? F.n(i.g) + (i.ml ? ' ml' : ' g') + ', ' : i.x ? px(i.x) + ', ' : i.est ? 'geschätzt, ' : ''}${F.n(i.n.p)} g Protein</span></span><span class="tn fn">${kc(i.n.kcal)}</span></button>`;
         })}${P.map(m => html`<div key=${m.id} class="row g12" style=${{ padding: '10px 0' }}><${ui.RImg} r=${m.rec} style=${{ opacity: 0.62 }}/><button type="button" class="f1 col g2" onClick=${() => nav.push('recipe', { id: m.r, x: m.x })}><span class="md mu c2">${m.rec.name}</span><span class="sm mu2">Geplant, ${px(m.x)}, ${kc(m.n.kcal)} ${U.el}</span></button><${ui.Check} v=${false} label=${m.rec.name + ' als gegessen eintragen'} on=${() => eatPlan(d, m)}/></div>`)}</div>`
       }${I.length > 1 && html`<button type="button" class="sm md mu" style=${{ minHeight: 34, alignSelf: 'flex-start' }} onClick=${() => nav.sheet('saveMeal', { d, meal: k })}>Als eigene Mahlzeit speichern</button>`}</section>`;
     })}
     <section class="card"><${V.WaterRow} st=${st} d=${d} T=${T}/><div class="row wrap g8 mt12">${[200, 330, 500].map(x => html`<button key=${x} type="button" class="ch sm" onClick=${() => V.act.water(d, x)}>+${x} ml</button>`)}</div></section>
-    <${Micros} st=${st} E=${E} T=${T} any=${F0.items.length > 0}/>
+    <${Micros} st=${st} E=${E} T=${T} any=${F0.items.length > 0} gap=${F0.items.some(i => i.kind === 'quick')}/>
     <${ui.ChartCard} t="Letzte sieben Tage" v=${av ? F.n(av) : '–'} u=${av ? `${U.el} im Schnitt` : ''} data=${w7} series=${[{ name: 'Gegessen', c: 'c-lime', type: 'bar' }]} goal=${{ v: U.e(T.kcal), l: `Ziel heute ${kc(T.kcal)}` }} fmt=${x => F.n(x)} h=${170}/></div>`;
   };
   const eatPlan = (d, m) =>
     V.act.eat(d, [{ meal: m.slot, kind: 'recipe', ref: m.r, x: m.x, name: m.rec.name, n: m.n, planId: m.id }], { planId: m.id });
-  const Micros = ({ st, E, T, any }) => {
+  const Micros = ({ st, E, T, any, gap }) => {
     const [o, setO] = useState(false),
       i = st.profile.sex === 'm' ? 3 : 4;
-    return html`<section class="card col g14" style=${{ gap: 14 }}><button type="button" class="row sb g8" aria-expanded=${o} onClick=${() => setO(!o)}><span class="h3">Ballaststoffe und Mikronährstoffe</span><${Icon} n=${o ? 'up' : 'down'} s="19" c="mu2"/></button><div class="col g6"><div class="row sb sm"><span class="mu">Ballaststoffe</span><span class="tn"><span class="md">${F.n(E.fi)}</span><span class="mu2"> / ${T.fi} g</span></span></div><${Ticks} s p=${(E.fi / T.fi) * 100}/></div>${o && html`<div class="grid2" style=${{ gap: '14px 18px' }}>${V.MICROS.map(m => html`<div key=${m[0]} class="col g6"><div class="row sb sm"><span class="mu">${m[1]}</span><span class="tn">${Math.round((E[m[0]] / m[i]) * 100)}\u00a0%</span></div><${Ticks} s p=${(E[m[0]] / m[i]) * 100} c="blue" label=${m[1]}/><span class="xs mu2 tn">${F.n(E[m[0]], m[0] === 'fe' || m[0] === 'b12' || m[0] === 'vd' || m[0] === 'zn' ? 1 : 0)} / ${F.n(m[i])} ${m[2]}</span></div>`)}</div><p class="xs mu2">Bezogen auf Referenzwerte der DGE für Erwachsene. Gerundete Richtwerte aus Nährwerttabellen, kein Ersatz für eine Blutuntersuchung.${any ? '' : ' Noch keine Mahlzeit eingetragen.'}</p>`}</section>`;
+    return html`<section class="card col g14" style=${{ gap: 14 }}><button type="button" class="row sb g8" aria-expanded=${o} onClick=${() => setO(!o)}><span class="h3">Ballaststoffe und Mikronährstoffe</span><${Icon} n=${o ? 'up' : 'down'} s="19" c="mu2"/></button><div class="col g6"><div class="row sb sm"><span class="mu">Ballaststoffe</span><span class="tn"><span class="md">${F.n(E.fi)}</span><span class="mu2"> / ${T.fi} g</span></span></div><${Ticks} s p=${(E.fi / T.fi) * 100}/></div>${o && html`<div class="grid2" style=${{ gap: '14px 18px' }}>${V.MICROS.map(m => html`<div key=${m[0]} class="col g6"><div class="row sb sm"><span class="mu">${m[1]}</span><span class="tn">${Math.round((E[m[0]] / m[i]) * 100)}\u00a0%</span></div><${Ticks} s p=${(E[m[0]] / m[i]) * 100} c="blue" label=${m[1]}/><span class="xs mu2 tn">${F.n(E[m[0]], m[0] === 'fe' || m[0] === 'b12' || m[0] === 'vd' || m[0] === 'zn' ? 1 : 0)} / ${F.n(m[i])} ${m[2]}</span></div>`)}</div><p class="xs mu2">Bezogen auf Referenzwerte der DGE für Erwachsene. Gerundete Richtwerte aus Nährwerttabellen, kein Ersatz für eine Blutuntersuchung.${any ? '' : ' Noch keine Mahlzeit eingetragen.'}</p>${gap && html`<p class="xs mu2">Geschätzte Mahlzeiten und Schnelleinträge enthalten keine Mikronährstoffe, die Werte liegen deshalb zu niedrig.</p>`}`}</section>`;
   };
 
   /* ---------- Eintragen ---------- */
+  const cnt = I => {
+    const n = I.reduce((s, i) => s + (i.parts ? i.parts.length : 1), 0);
+    return n === 1 ? '1 Bestandteil' : n + ' Bestandteile';
+  };
   V.sheets.addFood = ({ p, close }) => {
     const st = V.useSt(),
       [q, setQ] = useState(''),
@@ -94,7 +101,9 @@
           ]
         : [],
       pickF = f => nav.sheet('portion', { f: f.id, d, meal, done: close }),
-      pickR = r => nav.sheet('portion', { r: r.id, d, meal, done: close });
+      pickR = r => nav.sheet('portion', { r: r.id, d, meal, done: close }),
+      pick = p.meal || meal !== nowMeal() ? meal : null, // nur eine bewusst gewählte Mahlzeit geht vor dem, was im Text steht
+      says = Q.length > 5 && /\s|\d/.test(Q); // klingt nach einer Beschreibung, nicht nach einem Lebensmittel
     const Row = ({ f, r }) =>
       f
         ? html`<${Item} tight t=${f.name} s=${`${f.porName}, ${F.n(f.por)} ${f.cat === 'drink' ? 'ml' : 'g'}: ${kc((f.kcal * f.por) / 100)} ${U.el}, ${F.n((f.p * f.por) / 100)} g Protein`} onClick=${() => pickF(f)}><${Icon} n="plus" s="19" c="mu2"/><//>`
@@ -104,7 +113,8 @@
       ['l', 'Mittag'],
       ['d', 'Abend'],
       ['s', 'Snack'],
-    ]}/><div class="iu"><input class="inp" type="search" autoComplete="off" placeholder="Lebensmittel oder Rezept" aria-label="Lebensmittel oder Rezept suchen" value=${q} onChange=${e => setQ(e.target.value)}/><span><${Icon} n="search" s="19"/></span></div>
+    ]}/><div class="iu"><input class="inp" type="search" autoComplete="off" placeholder="Lebensmittel oder Rezept" aria-label="Lebensmittel oder Rezept suchen" value=${q} onChange=${e => setQ(e.target.value)}/><span><${Icon} n="search" s="19"/></span></div>${Q && (says || !hit.length) ? html`<${Item} icon="edit" t=${`„${q.trim()}“ schätzen`} s="Ohne Wiegen, wird direkt eingetragen" onClick=${() => nav.sheet('describe', { d, meal: pick, text: q, auto: 1 })}><${Icon} n="right" s="18" c="mu2"/><//>` : ''}
+    ${!Q && html`<button type="button" class="ch g10" style=${{ minHeight: 56, width: '100%', textAlign: 'left' }} onClick=${() => nav.sheet('describe', { d, meal: pick })}><${Icon} n="edit" s="21"/><span class="col" style=${{ alignItems: 'flex-start' }}><span>Mahlzeit beschreiben</span><span class="xs mu" style=${{ fontWeight: 450 }}>Ohne Wiegen, z. B. im Restaurant</span></span></button>`}
     <div class="grid3">${[['barcode', 'Barcode', () => nav.sheet('barcode', { d, meal, done: close })], ['bolt', 'Schnell', () => nav.sheet('quickFood', { d, meal, done: close })], ...(ai.images ? [['camera', 'Foto (KI)', () => nav.sheet('photoFood', { d, meal, done: close })]] : [['plus', 'Eigenes', () => nav.sheet('foodForm', { d, meal, done: close })]])].map(x => html`<button key=${x[1]} type="button" class="ch" style=${{ flexDirection: 'column', gap: 3, minHeight: 60, justifyContent: 'center', fontSize: 13.5 }} onClick=${x[2]}><${Icon} n=${x[0]} s="21"/>${x[1]}</button>`)}</div>
     ${
       Q
@@ -130,7 +140,7 @@
                     st.lib.foods.length + st.lib.recipes.length + st.lib.sets.length > 0
                       ? html`<div class="ls">${st.lib.sets.map(s => {
                           const n = V.nSum(s.items.map(i => i.n));
-                          return html`<div key=${s.id} class="row g4"><${Item} icon="plate" t=${s.name} s=${`${s.items.length} Bestandteile: ${kc(n.kcal)} ${U.el}, ${F.n(n.p)} g Protein`} onClick=${() => {
+                          return html`<div key=${s.id} class="row g4"><${Item} icon="plate" t=${s.name} s=${`${cnt(s.items)}: ${kc(n.kcal)} ${U.el}, ${F.n(n.p)} g Protein`} onClick=${() => {
                             close();
                             V.act.eat(
                               d,
@@ -176,13 +186,13 @@
       setEr(null);
     }} er=${er} placeholder=${'z. B. Mein ' + V.MEALS[p.meal][0]} maxLength="60"/><div class="ls">${I.map(i => html`<div key=${i.id} class="row sb g12" style=${{ padding: '9px 0' }}><span>${i.name}</span><span class="sm mu tn">${i.g ? F.n(i.g) + ' g' : i.x ? px(i.x) : ''}</span></div>`)}</div><${NBox} n=${V.nSum(I.map(i => i.n))}/><p class="sm mu">Du findest sie beim Eintragen unter „Eigene“.</p><//>`;
   };
-  const NBox = ({ n, flat }) =>
-    html`<div class=${flat ? '' : 'card t'}><div class="grid4">${[
+  const NBox = (V.NBox = ({ n, flat }) =>
+    html`<div class=${flat ? '' : 'card t'}><div class="grid4" style=${kc(n.kcal).length > 4 ? { gridTemplateColumns: 'minmax(0,1.45fr) repeat(3,minmax(0,1fr))' } : null}>${[
       [kc(n.kcal), U.el, 'Energie'],
       [F.n(n.p), 'g', 'Protein'],
       [F.n(n.c), 'g', 'Kohlenh.'],
       [F.n(n.f), 'g', 'Fett'],
-    ].map(x => html`<div key=${x[2]} class="col g2"><span class="xs mu">${x[2]}</span><${Big} v=${x[0]} u=${x[1]} c="n4"/></div>`)}</div></div>`;
+    ].map(x => html`<div key=${x[2]} class="col g2"><span class="xs mu">${x[2]}</span><${Big} v=${x[0]} u=${x[1]} c="n4"/></div>`)}</div></div>`);
   V.sheets.portion = ({ p, close }) => {
     const st = V.st,
       f = p.f && V.food(st, p.f),
@@ -212,6 +222,7 @@
     const st = V.useSt(),
       i = V.dayFood(st, p.d).items.find(x => x.id === p.id);
     if (!i) return null;
+    if (i.parts) return html`<${V.EstItem} p=${p} i=${i} close=${close}/>`;
     const k = i.g ? 'g' : i.x ? 'x' : null,
       upd = v =>
         V.mut(

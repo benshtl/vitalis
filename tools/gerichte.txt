@@ -1,0 +1,594 @@
+# Speisen für „Mahlzeit beschreiben“. Nährwerte kommen aus dem Bundeslebensmittelschlüssel (BLS) 4.0, siehe dishes.mjs.
+# BLS-Code oder Mischung (Code*Gramm+Code*Gramm) | Name | Aliase, mit ; getrennt | Gramm je Stück | übliche Anzahl | Portion in g oder ml, wahlweise klein/normal/groß | Stückname | ml bei Getränken | Gramm für „ein Stück“ von etwas Ganzem
+# Ein ! vor dem Alias: gilt nur für sich allein stehend, nie als Wortende und nicht vor einer anderen Speise. Ein ~: gilt nur als Wortende (Hähnchenspieß).
+# Die Gewichte sind übliche Portionen, essbarer Anteil ohne Knochen, Schale und Kerne.
+
+# Geflügel
+V475162|Gänsekeule, gebraten|Gänsekeule;Gänseschenkel;Gänseoberkeule|210|1
+V474162|Gänsebraten|Gänsebraten;Gans;Gänsebrust;Weihnachtsgans;Martinsgans|||250
+V465162|Entenkeule, gebraten|Entenkeule;Entenschenkel|160|1
+V466162|Entenbrust, gebraten|Entenbrust;Entenbrustfilet|180|1
+V464162|Entenbraten|Entenbraten;Ente;Bauernente|||250
+V464162|Halbe Ente|halbe Ente|400|1
+V4A5162|Hähnchenkeule, gebraten|Hähnchenkeule;Hähnchenschenkel;Hühnerkeule;Hühnerschenkel;Hühnchenkeule;Hähnchenoberkeule;Chicken Leg|130|1
+V4B5162|Hähnchenunterkeule|Hähnchenunterkeule;Hähnchenunterschenkel;Drumstick;Chicken Drumstick|60|3
+Y560312|Halbes Grillhähnchen|halbes Hähnchen;halber Broiler;halbes Hendl;halbes Grillhähnchen;halber Gockel;halbes Brathähnchen|300|1
+Y560312|Grillhähnchen|Grillhähnchen;Brathähnchen;Broiler;Goldbroiler;Hendl;Brathendl;Gockel|600|0.5
+Y562032|Hähnchenbrust, gebraten|Hähnchenbrust;Hähnchenbrustfilet;Hähnchenfilet;Hühnerbrust;Hühnerbrustfilet;Hühnerfilet;Hähnchensteak;Chicken Breast|150|1
+V413182|Hähnchenfleisch, gebraten|Hähnchen;Hühnchen;Huhn;Hähnchenfleisch;Hühnerfleisch;Hähnchenstreifen;Chicken|||150
+Y591112|Hähnchenschnitzel, paniert|Hähnchenschnitzel;paniertes Hähnchen;Chicken Schnitzel|160|1
+V416162*65+Q180000*11+B821000*24|Chicken Nuggets|Chicken Nugget;Chicken Nuggets;Nuggets;Hähnchennuggets;Chicken McNuggets;Hähnchensticks|18|6
+V417162|Chicken Wings|Chicken Wings;Chicken Wing;Hähnchenflügel;Hot Wings;Wings|25|8
+Y583312|Putenschnitzel, paniert|Putenschnitzel;Truthahnschnitzel|160|1
+Y583212|Putensteak|Putensteak;Putenbrust;Putenbrustfilet;Putenschnitzel natur;Putenstreifen;Putenfleisch|150|1
+Y584412|Geschnetzeltes, Geflügel|Putengeschnetzeltes;Hähnchengeschnetzeltes;Hühnergeschnetzeltes|||250
+V484162|Putenbraten|Putenbraten;Pute;Truthahn;Truthahnbraten;Putenkeule;Putenrollbraten|||180
+Y564113|Hühnerfrikassee|Hühnerfrikassee;Frikassee|||300
+
+# Schwein, Rind, Lamm, Wild
+Y352212|Schweinebraten|Schweinebraten;Krustenbraten;Schweinsbraten;Rollbraten;Schweinerollbraten;Spießbraten;Braten;Bratenscheibe|80|2||Scheibe
+Y161212|Rinderbraten|Rinderbraten;Rinderschmorbraten;Schmorbraten;Roastbeef;Rostbraten;Zwiebelrostbraten|80|2||Scheibe
+Y162113|Sauerbraten mit Soße|Sauerbraten;Rheinischer Sauerbraten|||250
+Y151112|Rinderroulade mit Soße|Rinderroulade;Roulade;Schweineroulade;Fleischroulade|210|1
+Y301822|Kasseler|Kasseler;Kassler;Kasselerbraten;Kasslerbraten;Kassler Nacken|80|2||Scheibe
+Y362012|Schweinshaxe|Schweinshaxe;Haxe;Schweinshaxn;Haxn;Grillhaxe;Schäufele;Schweineschäufele|400|1
+Y301122|Eisbein, gekocht|Eisbein;Surhaxe|350|1
+Y332132|Schnitzel, paniert|Schnitzel;Schweineschnitzel;Schnitzel Wiener Art;paniertes Schnitzel;Riesenschnitzel|200|1
+Y231322|Wiener Schnitzel vom Kalb|Wiener Schnitzel;Kalbsschnitzel|180|1
+Y332532|Schnitzel mit Soße|Jägerschnitzel;Rahmschnitzel;Zigeunerschnitzel;Paprikaschnitzel;Champignonschnitzel;Schnitzel Jäger Art|||300
+Y332832|Cordon bleu|Cordon bleu|220|1
+Y321012|Kotelett, paniert|paniertes Kotelett;Kotelett paniert|180|1
+Y321222|Schweinekotelett|Kotelett;Schweinekotelett|150|1
+Y335012|Schweinesteak|Schweinesteak;Fleisch;Schweinefleisch;Schweinerückensteak;Minutensteak|150|1
+U632072|Nackensteak, mariniert|Nackensteak;Kammsteak;Schwenkbraten;Schwenksteak;Grillsteak;Nackenkotelett;Grillfleisch;Rostbrätl;Rostbrätel|150|1
+Y134022|Rindersteak|Steak;Rindersteak;Rumpsteak;Entrecote;Ribeye;Rib Eye;Hüftsteak;T-Bone-Steak;Sirloin|200|1
+Y114022|Rinderfilet|Rinderfilet;Filetsteak;Filet Mignon;Rinderfiletsteak|180|1
+Y311612|Schweinefilet|Schweinefilet;Schweinemedaillon;Medaillon;Schweinelendchen;Lendchen;Schweinelende;Filet|60|3
+Y182912|Gulasch|Gulasch;Rindergulasch;Schweinegulasch;Ragout;Rinderragout|||300
+Y341113|Szegediner Gulasch|Szegediner Gulasch;Szegediner Krautgulasch;Krautgulasch|||350
+Y144512|Geschnetzeltes|Geschnetzeltes;Zürcher Geschnetzeltes;Rindergeschnetzeltes;Schweinegeschnetzeltes;Boeuf Stroganoff;Filet Stroganoff;Züricher Geschnetzeltes|||250
+U185132|Rindfleisch, gekocht|Tafelspitz;Rindfleisch;Suppenfleisch|||160
+Y384112|Gyros|Gyros;Gyrosfleisch;Pfannengyros|||200
+Y336022|Schaschlik|Schaschlik;Fleischspieß;Grillspieß;~Spieß;Souvlaki;Souflaki;Schaschlikspieß;Raznjici|180|1
+Y036610|Cevapcici|Cevapcici;Cevapi|25|8
+Y036122|Frikadelle|Frikadelle;Bulette;Boulette;Fleischpflanzerl;Fleischpflanzl;Fleischküchle;Fleischklops;Klops;Hacksteak;Beefsteak;Gehacktesklops|100|1
+Y036122|Hackbällchen|Hackbällchen;Hackfleischbällchen;Köttbullar;Fleischbällchen;Meatballs|20|8
+Y036223|Hackbraten mit Soße|Hackbraten;Falscher Hase|||220
+U050182|Hackfleisch, gebraten|Hackfleisch;Rinderhack;Rinderhackfleisch;!Hack;Gehacktes|||125
+Y036333|Königsberger Klopse|Königsberger Klopse;Klopse mit Kapernsoße|100||300
+X538212|Kohlroulade|Kohlroulade;Krautwickel;Krautroulade;Kohlwickel|200|2
+X553812|Gefüllte Paprika|gefüllte Paprika;gefüllte Paprikaschote|250|2
+Y373012|Leber, gebraten|Leber;Schweineleber;Rinderleber;Kalbsleber;Hühnerleber|150|1
+W383100|Grützwurst|Grützwurst;Tote Oma;lose Wurst|||250
+Y516112|Wildbraten|Wildbraten;Hirschbraten;Rehbraten;Rehkeule;Rehrücken;Hirschkeule;Hirschrücken;Wildschweinbraten;Hasenbraten;Hasenkeule;Kaninchenbraten;Kaninchenkeule;Kaninchen;!Hase;!Reh;!Hirsch;Wildschwein|||180
+Y504233|Wildgulasch|Wildgulasch;Hirschgulasch;Rehgulasch;Wildschweingulasch;Wildragout;Hirschragout;Rehragout|||300
+U882162|Lammkeule|Lammkeule;Lammbraten;Lamm;Lammfleisch;Lammhaxe;Lammrücken;Lammfilet|||180
+Y422032|Lammkotelett|Lammkotelett;Lammkarree|60|3
+Y397812|Schweinebauch, gebraten|Schweinebauch;Grillbauch;Bauchfleisch;Wammerl;Bauchscheibe|100|1||Scheibe
+W610000|Rippchen|Spareribs;Rippchen;Schälrippchen;Schweinerippchen;Rippen;Leiterchen|50||250
+U950200|Pulled Pork|Pulled Pork|||150
+Y335012*110+Y021312*80+Y562032*80+Y790160*10|Grillteller|Grillteller;Balkanplatte;Grillplatte;gemischter Grillteller|||300
+
+# Würste
+Y021312|Bratwurst|Bratwurst;Rostbratwurst;Roster;Grillwurst;Thüringer Rostbratwurst;Thüringer Bratwurst|120|1
+Y021312|Nürnberger Rostbratwürstchen|!Nürnberger;Nürnberger Rostbratwürstchen;Nürnberger Würstchen;Nürnberger Rostbratwurst|25|6
+Y942062|Bratwurst im Brötchen|Bratwurst im Brötchen;Bratwurstbrötchen;Roster im Brötchen;Rostbratwurst im Brötchen;Bratwurstsemmel;Bratwurst in der Semmel|185|1
+Y943032|Currywurst|Currywurst|200|1
+Y944062|Currywurst mit Pommes|Currywurst mit Pommes;Currywurst Pommes;Pommes Currywurst;Currywurst und Pommes|||400
+W211132|Bockwurst|Bockwurst;Knacker;Knackwurst;Krakauer;Brühwurst;Rindswurst|115|1
+W211200|Wiener Würstchen|!Wiener;Wiener Würstchen;Würstchen;!Frankfurter;Frankfurter Würstchen;Saitenwürstchen;Saitenwürstle;Wienerle|50|2
+W224032|Weißwurst|Weißwurst;Münchner Weißwurst|70|2
+W255372|Käsekrainer|Käsekrainer;Käsewiener;Käsegriller;Käsewurst|100|1
+W256162|Leberkäse|Leberkäse;Leberkäs;Fleischkäse;Fleischkäs|130|1||Scheibe
+X041910|Leberkäsebrötchen|Leberkäsebrötchen;Leberkäsbrötchen;Leberkässemmel;Leberkäsesemmel;Fleischkäsebrötchen;Leberkäse im Brötchen;Leberkäs im Brötchen;Leberkäsweckle|200|1
+Y021512|Hotdog|Hotdog;Hot Dog|150|1
+W851000|Sülze|Sülze;Tellersülze|||150
+X534133|Grünkohl mit Mettwurst|Grünkohl mit Mettwurst;Grünkohl mit Pinkel;Grünkohl mit Kochwurst|||450
+
+# Aufschnitt und Aufstrich
+W140000|Salami|Salami;Salamischeibe|8|4||Scheibe
+W424000|Kochschinken|Schinken;Kochschinken;gekochter Schinken;Hinterschinken;Putenbrustaufschnitt|25|2||Scheibe
+U682700|Rohschinken|Rohschinken;roher Schinken;Räucherschinken;Schwarzwälder Schinken;Parmaschinken;Serrano;Serranoschinken;Prosciutto|12|4||Scheibe
+W254000|Aufschnitt|Aufschnitt;Wurst;Wurstaufschnitt;Jagdwurst;Fleischwurst;Lyoner;Bierschinken;Mortadella;Wurstscheibe|15|3||Scheibe
+W314000|Leberwurst|Leberwurst;Kalbsleberwurst;Teewurst;Mettwurst;Streichwurst;Pastete;Leberpastete|||30
+U020100|Mett|Mett;Hackepeter;Schweinemett;Mettigel|||60
+Y381352|Speck|Speck;Bacon;Frühstücksspeck;Speckwürfel;Speckmantel|10|3||Scheibe
+W871800|Corned Beef|Corned Beef|25|2||Scheibe
+
+# Fisch
+Y640312|Lachs, gebraten|Lachs;Lachsfilet;Lachssteak;Lachsforelle|150|1
+T410600|Räucherlachs|Räucherlachs;geräucherter Lachs;Graved Lachs;Gravlax|||50
+Y642412|Forelle, gebraten|Forelle;Forelle Müllerin;Forelle Müllerin Art;Regenbogenforelle;Saibling;Dorade;Wolfsbarsch;Loup de Mer|200|1
+Y623312|Fischfilet, paniert|paniertes Fischfilet;panierter Fisch;Backfisch;Scholle;Schollenfilet;Schlemmerfilet|150|1
+Y622112|Fisch, gedünstet|gedünsteter Fisch;gedünsteter Kabeljau;gekochter Fisch;Kochfisch|||150
+Y695112|Fischstäbchen|Fischstäbchen|30|5
+Y693932|Fish and Chips|Fish and Chips;Fish & Chips;Backfisch mit Pommes|||400
+Y610712|Backfischbrötchen|Backfischbrötchen;Backfisch im Brötchen|200|1
+Y610512|Fischbrötchen|Fischbrötchen;Matjesbrötchen;Bismarckbrötchen;Heringsbrötchen;Fischsemmel;Lachsbrötchen;Krabbenbrötchen|150|1
+Y611012|Matjes Hausfrauenart|Matjes;Matjesfilet;Matjes Hausfrauenart;Matjes nach Hausfrauenart;Hering;Heringsfilet|||200
+Y611632|Brathering|Brathering;Rollmops;Bismarckhering|100|1
+Y650412|Karpfen|Karpfen;Karpfen blau;Weihnachtskarpfen;Silvesterkarpfen|||250
+Y689132|Garnelen, gebraten|Garnele;Garnelen;Scampi;Shrimps;Shrimp;Gambas;Riesengarnelen;Krabben|15|8
+Y683312|Muscheln|Muscheln;Miesmuscheln|6||250
+Y686132|Calamari, frittiert|Calamari;Calamares;Tintenfischringe;Tintenfisch|20|8
+Y627112|Sushi|Sushi;Maki;Nigiri;Sushirolle;California Roll;Inside Out|30|10
+T121902|Thunfisch|Thunfisch|||100
+T107600|Räucherfisch|Makrele;Räuchermakrele;geräucherte Makrele;Räucherfisch;Räucheraal|||120
+X1A8050|Heringssalat|Heringssalat;Matjessalat|||150
+X1A8020*50+X1A8050*50|Fischsalat|Fischsalat|||100
+
+# Klöße, Kartoffeln, Nudeln, Reis
+X671052|Grüne Klöße|grüne Klöße;grüner Kloß;Thüringer Klöße;Thüringer Kloß;rohe Klöße;Vogtländische Klöße|130|2
+X677042|Kartoffelklöße|Klöße;Kloß;Kartoffelklöße;Kartoffelkloß;Kartoffelknödel;Klöße halb und halb;Knödel halb und halb;Knödel;Seidenknödel;Wickelklöße;gekochte Klöße|120|2
+X980112|Semmelknödel|Semmelknödel;Semmelkloß;Semmelklöße;Brezenknödel;Brezelknödel;Speckknödel;Spinatknödel;Kaspressknödel|110|2
+X981162|Serviettenknödel|Serviettenknödel;Serviettenkloß;böhmische Knödel;böhmischer Knödel|40|4||Scheibe
+X985162|Hefekloß|Germknödel;Hefekloß;Hefeklöße;Dampfnudel;Hefeknödel|160|1
+X610042|Kartoffeln, gekocht|Kartoffel;Kartoffeln;Salzkartoffeln;Petersilienkartoffeln;Pellkartoffeln;Pellkartoffel;gekochte Kartoffeln|80|3
+X651043|Bratkartoffeln|Bratkartoffeln;Röstkartoffeln;gebratene Kartoffeln|||150/220/300
+X654042|Pommes frites|Pommes;Pommes frites;Fritten;Pommesfrites;Twister;Curly Fries|||100/150/220
+X654042*150+R141100*20+Q993000*20|Pommes rot-weiß|Pommes rot weiß;Pommes rotweiß;Pommes Schranke;Pommes mit Ketchup und Mayo;Pommes mit Mayo und Ketchup|||190
+K420192|Süßkartoffelpommes|Süßkartoffelpommes;Süßkartoffel Pommes;Sweet Potato Fries|||100/150/220
+X652912|Kroketten|Kroketten;Krokette;Kartoffelkroketten;Herzoginkartoffeln|18|8
+K130262|Kartoffelecken|Kartoffelecken;Wedges;Potato Wedges;Kartoffelspalten;Kartoffelwedges;Country Potatoes;Patatas Bravas|||200
+X6A3030|Ofenkartoffeln|Ofenkartoffeln;Rosmarinkartoffeln;Ofenkartoffel;Drillinge;Kümmelkartoffeln|||220
+X699412|Folienkartoffel|Folienkartoffel;Backkartoffel;Baked Potato;Kumpir|250|1
+X634012|Kartoffelpüree|Kartoffelpüree;Kartoffelbrei;Kartoffelstampf;Stampfkartoffeln;Püree;Kartoffelmus;Quetschkartoffeln|||250
+X640053|Kartoffelgratin|Kartoffelgratin;Gratin;Kartoffelauflauf;Rahmkartoffeln;Gemüsegratin;Gemüseauflauf;Buttermilchgetzen;Getzen|||220
+X655022|Kartoffelpuffer|Kartoffelpuffer;Reibekuchen;Reiberdatschi;Klitscher;Puffer|80|3
+X656362|Rösti|Rösti;Röstiecken;Hash Browns;Rösti Ecken|60|3
+E605062|Schupfnudeln, gebraten|Schupfnudeln;Bubespitzle|||250
+K270032|Gnocchi|Gnocchi|||250
+K420162|Süßkartoffel|Süßkartoffel;Süßkartoffeln|200|1
+X820162|Reis, gekocht|Reis;Basmatireis;Langkornreis;Jasminreis;Beilagenreis;Naturreis;Wildreis;Klebreis;Djuvecreis;Djuvec Reis;Djuvec;Tomatenreis;Gemüsereis|||120/180/280
+X891133|Gebratener Reis|gebratener Reis;Bratreis;Nasi Goreng;Eierreis;Reispfanne;Bibimbap;Biryani;Donburi|||350
+E401032|Nudeln, gekocht|Nudeln;Pasta;Spaghetti;Penne;Makkaroni;Bandnudeln;Tagliatelle;Fusilli;Farfalle;Eiernudeln;Teigwaren;Linguine;Rigatoni;Fettuccine;Vollkornnudeln|||150/220/320
+E438032|Spätzle|Spätzle;Knöpfle;Spätzli|||150/220/300
+X992163|Couscous|Couscous;Bulgur;Quinoa;Hirse;Ebly;Taboulé;Tabouleh|||180
+X9A2050|Polenta|Polenta|||200
+
+# Gemüsebeilagen
+X537063|Rotkohl|Rotkohl;Rotkraut;Blaukraut;Apfelrotkohl;Apfelrotkraut|||170
+X530353|Sauerkraut|Sauerkraut;Weinkraut;Kraut|||170
+X530143|Weißkohl, gedünstet|Weißkohl;Weißkraut;Schmorkohl;Schmorkraut;bayrisch Kraut;bayerisches Kraut;Spitzkohl;Wirsing;Wirsinggemüse|||170
+X572712|Grünkohl|Grünkohl|||200
+X536053|Rosenkohl|Rosenkohl|||170
+X531612|Blumenkohl|Blumenkohl;Karfiol|||180
+X532512|Brokkoli|Brokkoli;Broccoli;Romanesco|||180
+X518412|Erbsen und Möhren|Erbsen und Möhren;Erbsen und Karotten;Möhren und Erbsen;Erbsen Möhren;Mischgemüse;Leipziger Allerlei;Buttergemüse|||170
+X562043|Möhrengemüse|Möhrengemüse;Karottengemüse;gedünstete Möhren;gedünstete Karotten;Buttermöhren|||150
+X571143|Grüne Bohnen|grüne Bohnen;Bohnen;Speckbohnen;Buschbohnen;Prinzessbohnen;Bohnengemüse;Keniabohnen|||150
+X570143|Erbsen|Erbsen;Zuckerschoten|||120
+X521043|Spinat|Spinat;Rahmspinat;Blattspinat|||180
+X545063|Spargel|Spargel;weißer Spargel;grüner Spargel|60||300
+X518053|Gemüse, gedünstet|Gemüse;Gemüsebeilage;Kaisergemüse;Pfannengemüse;Grillgemüse;Ofengemüse;Wokgemüse;Gemüsepfanne;gedünstetes Gemüse;Beilagengemüse|||180
+X558143|Zucchini, gebraten|Zucchini;Aubergine;Auberginen|200||150
+X554043|Paprikagemüse|Paprikagemüse;Letscho;Ratatouille|||220
+X512053|Pilze, gebraten|Pilze;Champignons;Pilzpfanne;Pfifferlinge;Steinpilze;Champignonpfanne;Waldpilze|15||150
+X5A9040|Rote Bete|Rote Bete;Rote Beete;Rote Rüben|100||120
+X572312|Mais|Mais;Maiskolben;Zuckermais|130|1
+H900900|Bohnen in Tomatensoße|Baked Beans;Bohnen in Tomatensoße;weiße Bohnen|||200
+X574212|Kichererbsen|Kichererbsen;Kidneybohnen;Linsen;Hülsenfrüchte;schwarze Bohnen|||130
+X5A7000|Antipasti|Antipasti;Vorspeisenteller;Antipastiteller;eingelegtes Gemüse|||150
+X572412|Tofu, gebraten|Tofu;gebratener Tofu;Räuchertofu;Tempeh|||150
+X5A9030|Röstzwiebeln|Röstzwiebeln;gebratene Zwiebeln;Schmorzwiebeln|||30
+X548812|Zwiebelringe, frittiert|Zwiebelringe;Onion Rings|18|8
+X5A1020|Gemüsebratling|Bratling;Gemüsebratling;Linsenbratling;Getreidebratling;Gemüsefrikadelle;Veggie Patty;Gemüseschnitzel;Falafelbratling;Grünkernbratling|80|2
+H910400|Veganes Schnitzel|veganes Schnitzel;vegetarisches Schnitzel;Sojaschnitzel;Seitanschnitzel|100|1
+H910300|Vegetarische Bratwurst|vegetarische Bratwurst;vegane Bratwurst;Tofuwurst;vegetarisches Würstchen;vegane Wurst|90|1
+
+# Soßen, Dips, Fette
+X330043|Bratensoße|Soße;Bratensoße;dunkle Soße;braune Soße;Tunke;Bratensaft;Rotweinsoße;!Jus;Gravy;Zwiebelsoße;Biersoße|||50/90/140
+X330563|Rahmsoße|Rahmsoße;Sahnesoße;Pfeffersoße;Pfefferrahmsoße;Bratenrahmsoße|||50/100/150
+X332053|Pilzsoße|Pilzsoße;Champignonsoße;Jägersoße;Pilzrahmsoße;Champignonrahmsoße;Pilzrahm;Rahmchampignons;Rahmpilze;Pilzragout;Champignonragout|||60/120/180
+X321263|Tomatensoße|Tomatensoße;Tomatensugo;Sugo;!Napoli;!Arrabbiata;!Arrabiata;Paprikasoße;!Marinara|||80/150/220
+Y038213|Bolognese-Soße|Bolognese;Hackfleischsoße;Bolognesesoße;!Bolo;Hacksoße;Ragu|||100/170/250
+X382040|Grüne Soße|grüne Soße;Frankfurter grüne Soße|||120
+X328312|Carbonara-Soße|Carbonarasoße|||100
+X320253|Helle Soße|helle Soße;weiße Soße;Bechamelsoße;Senfsoße;Meerrettichsoße;Kräuterrahm;Dillsoße;Kapernsoße|||60/100/150
+X371043|Sauce hollandaise|Hollandaise;Soße Hollandaise;Hollandaisesoße;Bearnaise;Soße Bearnaise|||30/60/100
+X372012|Pesto|Pesto;grünes Pesto;rotes Pesto|||30
+X327143|Käsesoße|Käsesoße;Käsedip;Cheddarsoße|||60
+X3A6010|Currysoße|Currysoße;Erdnusssoße;Kokossoße|||120
+X384143|Grillsoße|Grillsoße;Barbecuesoße;BBQ-Soße;süßsaure Soße;süß saure Soße;BBQ;Sweet Chili;Sweet Chili Soße;Chilisoße|||30
+R141100|Ketchup|Ketchup;Tomatenketchup;Curryketchup;Ketschup|||20
+Q993000|Mayonnaise|Mayonnaise;Mayo;Majo;Majonäse;Remouladencreme|||20
+Q999000|Remoulade|Remoulade;Remouladensoße;Tartarsoße;Burgersoße;Cocktailsoße|||25
+R132000|Senf|Senf;Meerrettich;!Kren|||10
+X476512|Tzatziki|Tzatziki;Zaziki;Tsatsiki;Zatziki;Knoblauchsoße;Kräutersoße;Joghurtsoße;Dönersoße;Kräuterdip;Sour Cream;Dip;Raita|||60
+X344260|Aioli|Aioli;Knoblauchmayonnaise|||25
+X389000|Guacamole|Guacamole|||50
+X3A7040|Salsa|Salsa;Salsadip;Salsasoße;Ajvar|||40
+Y790160|Kräuterbutter|Kräuterbutter;Knoblauchbutter|||15
+X351040*45+N120000*55|Essig-Öl-Dressing|Dressing;Vinaigrette;Essig-Öl-Dressing;Essig und Öl;Salatsoße;Salatdressing;Balsamicodressing;Balsamico Dressing|||40
+X357340|Joghurtdressing|Joghurtdressing;Joghurt Dressing;French Dressing|||40
+Q120000|Öl|Öl;Olivenöl;Rapsöl;Leinöl;Sonnenblumenöl;Walnussöl|||10
+Q611000|Butter|Butter|||10
+Q400000|Margarine|Margarine|||10
+Q860000|Schmalz|Schmalz;Schweineschmalz;Gänseschmalz;Griebenschmalz|||15
+X365643|Preiselbeeren|Preiselbeeren;Preiselbeersoße;Preiselbeerkompott;Cumberlandsoße|||30
+
+# Nudel-, Reis- und Ofengerichte
+X740433|Spaghetti Bolognese|Spaghetti Bolognese;Nudeln Bolognese;Pasta Bolognese;Spaghetti Bolo;Tagliatelle Bolognese;Penne Bolognese;Nudeln mit Bolognese;Spaghetti mit Bolognese;Nudeln mit Hackfleischsoße;Spaghetti mit Hackfleischsoße;Makkaroni mit Hackfleischsoße;Nudeln mit Hacksoße|||300/430/600
+X740733|Spaghetti Carbonara|Carbonara;Spaghetti Carbonara;Nudeln Carbonara;Pasta Carbonara;Tagliatelle Carbonara|||300/400/550
+X740933|Nudeln mit Tomatensoße|Nudeln mit Tomatensoße;Spaghetti mit Tomatensoße;Pasta mit Tomatensoße;Spaghetti Napoli;Penne Napoli;Pasta Napoli;Nudeln Napoli;Spaghetti Pomodoro;Penne Arrabbiata;Penne Arrabiata;Makkaroni mit Tomatensoße|||300/400/550
+X703112|Nudeln mit Pesto|Nudeln mit Pesto;Pasta mit Pesto;Spaghetti mit Pesto;Pasta Pesto;Nudeln Pesto|||250/350/480
+X7A1020|Spaghetti aglio e olio|Aglio e Olio;Spaghetti Aglio e Olio;Aglio Olio;Pasta Aglio e Olio;Nudeln Aglio e Olio;Penne Aglio e Olio|||250/350/480
+X741033|Nudeln mit Käsesoße|Nudeln mit Käsesoße;Pasta Gorgonzola;Penne Gorgonzola;Gorgonzola Nudeln;Mac and Cheese;Käsenudeln;Käsemakkaroni;Nudeln mit Sahnesoße;Nudeln in Sahnesoße;Pasta mit Sahnesoße|||300/400/550
+X730033|Lasagne|Lasagne;Lasagna;Lasagne Bolognese|||280/380/500
+X760533|Cannelloni|Cannelloni|||350
+X720213|Nudelauflauf|Nudelauflauf;Auflauf;Makkaroniauflauf;Schinkennudeln;Nudelgratin|||280/380/500
+X703012|Ravioli in Tomatensoße|Ravioli in Tomatensoße;Ravioli mit Tomatensoße;Dosenravioli;Ravioli aus der Dose|||400
+E603032|Tortellini|Tortellini;Tortelloni;Ravioli|||300
+X760712|Maultaschen|Maultaschen;Maultasche|80|3
+X711412|Käsespätzle|Käsespätzle;Kässpätzle;Kasspatzen;Käsknöpfle|||250/350/480
+X850123|Risotto|Risotto;Pilzrisotto;Spargelrisotto;Gemüserisotto|||350
+X890933|Paella|Paella|||400
+X891212|Gebratene Nudeln|gebratene Nudeln;Bratnudeln;Asianudeln;Asia Nudeln;Chinanudeln;China Nudeln;Bami Goreng;Chow Mein;Pad Thai;Nudelpfanne;Mie Nudeln;Nudelbox;Chinapfanne|||400
+G994182*200+V413182*120+Q180000*12+S111000*6|Asia-Pfanne mit Fleisch|Asiapfanne;Asia Pfanne;Chop Suey;Hähnchen mit Gemüse;Rindfleisch mit Gemüse;Wokpfanne;Wokgericht;~Pfanne;Acht Schätze;Acht Kostbarkeiten;Hähnchen mit Cashewkernen;Rindfleisch mit Zwiebeln;Teriyaki;Teriyaki Hähnchen;Hähnchen Teriyaki;Teriyaki Chicken;Chicken Teriyaki;Bulgogi|||340
+Y561422*160+G994182*90+S111000*22+Q180000*4|Fleisch süß-sauer, im Teig|Hähnchen süß sauer;Hähnchen süßsauer;Ente süß sauer;Ente süßsauer;Huhn süß sauer;Huhn süßsauer;Schweinefleisch süß sauer;Schweinefleisch süßsauer;süß sauer;süßsauer|||280
+V464172*170+G994182*120+Q180000*8|Knusprige Ente mit Gemüse|knusprige Ente;Ente kross;krosse Ente;gebackene Ente;Pekingente;Ente mit Gemüse|||300
+X3A6010*170+V413182*110+G994152*100|Curry mit Fleisch|Curry;Hähnchencurry;Hühnercurry;Chicken Curry;Thai Curry;Thaicurry;rotes Curry;grünes Curry;gelbes Curry;Butter Chicken;Chicken Tikka Masala;Tikka Masala;Chicken Korma;indisches Curry|||380
+X3A6010*170+G994152*180+X574212*50|Gemüsecurry|Gemüsecurry;veganes Curry;Kichererbsencurry;!Dal;Linsencurry|||400
+X469753|Chili con Carne|Chili con Carne;Chili|||400
+X4A8000|Chili sin Carne|Chili sin Carne;veganes Chili;vegetarisches Chili|||400
+X6A3020|Moussaka|Moussaka;Musaka|||400
+X916063|Quiche|Quiche;Quiche Lorraine;Lauchkuchen;Gemüsequiche;Spinatquiche|150|1
+X916163|Zwiebelkuchen|Zwiebelkuchen|200|1
+X934412|Flammkuchen|Flammkuchen|300|1|||| 60
+X912033|Pizza Margherita|Pizza;Pizzen;Pizza Margherita;Pizza Margarita;Steinofenpizza;Tiefkühlpizza|400|1|||| 100
+X9A5020|Pizza Salami|Pizza Salami;Salamipizza;Pizza Speciale;Pizza Spezial;Pizza Diavolo;Pizza Diavola;Pizza Peperoni;Pizza Peperoniwurst;Pizza mit Salami|420|1|||| 105
+X912412|Pizza Schinken|Pizza Schinken;Pizza Prosciutto;Schinkenpizza;Pizza Prosciutto Funghi;Pizza Prosciutto e Funghi;Pizza Schinken Pilze;Pizza Schinken Champignons;Pizza Capricciosa;Pizza Quattro Stagioni;Calzone;Pizza mit Schinken|430|1|||| 105
+X912133|Pizza mit Gemüse|Pizza Funghi;Pizza Champignon;Pizza Vegetaria;Pizza Vegetariana;Pizza Verdura;Gemüsepizza;Pizza Spinat;Pizza Spinaci|420|1|||| 105
+X912233|Käsepizza|Pizza Quattro Formaggi;Pizza vier Käse;Vier Käse Pizza;Käsepizza;Pizza 4 Käse|400|1|||| 100
+X9A5010|Pizza Hawaii|Pizza Hawaii;Hawaiipizza;Pizza Hawai|430|1|||| 105
+X915333|Pizza Thunfisch|Pizza Tonno;Pizza Thunfisch;Thunfischpizza;Pizza Frutti di Mare;Pizza Meeresfrüchte;Pizza Tonno e Cipolla;Pizza Thunfisch Zwiebel|430|1|||| 105
+X987112|Pizzabaguette|Pizzabaguette;überbackenes Baguette;Pizzabrötchen;Pizzazunge|125|1
+X9A3000|Blätterteigtasche|Börek;Spinattasche;Blätterteigtasche;Käsetasche;Spanakopita|150|1
+
+# Fast Food und Imbiss
+Y921062|Döner|Döner;Döner Kebab;Kebab;Kebap;Kebabtasche;Dönertasche;Dürüm;Dürüm Döner;Döner Dürüm;Yufka;Yufka Döner;Dönerrolle;Döner im Dürüm;Döner im Fladenbrot;Döner im Brot;Döner Tasche|380|1
+V422072*190+X654042*150+X201160*100+X476512*60|Dönerteller|Dönerteller;Döner Teller;Kebabteller;Kebab Teller;Dönerteller mit Pommes;Iskender;Iskender Kebab|||500
+V422072*130+X654042*150+X476512*40|Dönerbox|Dönerbox;Döner Box;Pommdöner;Döner mit Pommes in der Box|||320
+Y384112*200+X654042*150+X201160*80+X476512*60|Gyrosteller|Gyrosteller;Gyros Teller|||490
+Y9A1040|Döner vegetarisch|vegetarischer Döner;Veggie Döner;Döner vegetarisch;Käsedöner|350|1
+Y9A1060|Falafel im Brot|Falafel im Brot;Falafeltasche;Falafel Sandwich;Falafeldöner;Falafel Döner;Falafel Wrap;Falafel Dürüm;Falafel im Fladenbrot;Falafelbrot|350|1
+Y9A1050|Falafel|Falafel;Falafelbällchen|20|6
+Y9A1080|Lahmacun|Lahmacun;türkische Pizza|320|1
+Y911060|Hamburger|Hamburger|115|1
+Y911160|Cheeseburger|Cheeseburger|125|1
+Y911260|Burger|Burger;Beefburger;Doppelcheeseburger;Double Cheeseburger;Baconburger;Bacon Burger;Hamburger im Restaurant;Whopper;Rinderburger;Smashburger|290|1
+Y911360|Doppeldecker-Burger|Big Mac;Bigmac;Big King;Doppeldecker Burger;McRib;Big Tasty|215|1
+Y9A1000|Chickenburger|Chickenburger;Chicken Burger;Hähnchenburger;McChicken;Crispy Chicken Burger|190|1
+Y9A1010|Fischburger|Fischburger;Fischmäc;Filet o Fish|150|1
+Y9A1030|Veggieburger|Veggieburger;Veggie Burger;veganer Burger;vegetarischer Burger;Gemüseburger|230|1
+X9A4000|Burrito|Burrito;Enchilada;Quesadilla;Fajita;Fajitas|280|1
+Y599112|Wrap mit Hähnchen|Wrap;Chicken Wrap;Hähnchenwrap;Wrap mit Hähnchen;Tortilla Wrap;Snack Wrap|250|1
+X9A3030|Frühlingsrolle|Frühlingsrolle;Frühlingsrollen|80|2
+X9A3030|Mini-Frühlingsrollen|Mini Frühlingsrollen;Minifrühlingsrollen;kleine Frühlingsrollen|20|6
+D7A6700*150+M172700*40+M402600*30|Langos|Langos;Langosch|220|1
+D0A5000*150+M402600*45+W424000*40+M172700*25|Handbrot|Handbrot|260|1
+Y781112|Mozzarella-Sticks|Mozzarella Sticks;Mozzarellasticks;Käsesticks;Chili Cheese Nuggets;Käsenuggets|25|5
+B311000*45+G561100*40+Q120000*6|Bruschetta|Bruschetta|90|3
+
+# Suppen und Eintöpfe
+X449023|Kartoffelsuppe|Kartoffelsuppe;Kartoffeleintopf|||250/400/500
+X462513|Linsensuppe|Linsensuppe;Linseneintopf;rote Linsensuppe|||250/400/500
+X464753|Erbsensuppe|Erbsensuppe;Erbseneintopf|||250/400/500
+X417013|Eintopf|Eintopf;Gemüseeintopf;Bohneneintopf;Kohleintopf;Weißkohleintopf;Möhreneintopf;Bohnensuppe;Kohlsuppe;Steckrübeneintopf;Wirsingeintopf|||250/400/500
+X466513|Grünkohleintopf|Grünkohleintopf|||400
+W254000*50+W140000*20+X554043*120+G520802*30+X416243*120+M172500*20|Soljanka|Soljanka|||250/350/450
+X456143*50+X456133*50|Gulaschsuppe|Gulaschsuppe|||250/350/450
+X452263|Nudelsuppe mit Huhn|Nudelsuppe;Hühnernudelsuppe;Nudelsuppe mit Huhn;Hühnersuppe mit Nudeln|||250/350/500
+X4A1020|Hühnersuppe|Hühnersuppe;Hühnereintopf|||250/350/500
+X412513|Klare Suppe mit Einlage|Brühe;klare Suppe;Hochzeitssuppe;Flädlesuppe;Frittatensuppe;Eierkuchensuppe;Grießklößchensuppe;Grießnockerlsuppe;Leberknödelsuppe;Bouillon;Rinderbrühe;Hühnerbrühe|||300
+X444343|Tomatensuppe|Tomatensuppe;Tomatencremesuppe|||300
+X445863|Kürbissuppe|Kürbissuppe;Kürbiscremesuppe|||300
+X444143|Cremesuppe|Suppe;Cremesuppe;Gemüsesuppe;Gemüsecremesuppe;Spargelsuppe;Spargelcremesuppe;Brokkolisuppe;Brokkolicremesuppe;Pilzsuppe;Pilzcremesuppe;Champignoncremesuppe;Lauchsuppe;Tagessuppe;Blumenkohlsuppe|||300
+X451343|Käsesuppe|Käsesuppe;Käse Lauch Suppe;Käselauchsuppe;Käse Hackfleisch Suppe|||350
+X425553*250+B311000*30+M402600*20|Zwiebelsuppe|Zwiebelsuppe|||300
+X4A8060|Misosuppe|Misosuppe|||250
+X469033|Borschtsch|Borschtsch;Borscht;Rote Bete Suppe|||350
+
+# Salate
+X1A2020|Kartoffelsalat mit Mayonnaise|Kartoffelsalat;Kartoffelsalat mit Mayonnaise;Kartoffelsalat mit Mayo|||120/200/300
+X1A2010|Kartoffelsalat mit Brühe|Kartoffelsalat mit Brühe;schwäbischer Kartoffelsalat;bayrischer Kartoffelsalat;bayerischer Kartoffelsalat;Kartoffelsalat mit Essig und Öl;Kartoffelsalat ohne Mayo|||120/200/300
+E401032*120+W234000*25+Q993000*25+G520802*20+X570143*10|Nudelsalat|Nudelsalat;Tortellinisalat;Schichtsalat|||120/200/300
+X1A3030|Reissalat|Reissalat|||200
+X201400|Gemischter Salat mit Dressing|Salat;gemischter Salat;Beilagensalat;Blattsalat;grüner Salat;Salatteller;bunter Salat;Feldsalat;Kopfsalat;Eisbergsalat;Salat mit Dressing;Salatschüssel;Rucolasalat;Rucola;gemischter Beilagensalat|||80/150/300
+X201160|Salat ohne Dressing|Salat ohne Dressing;Salatblatt;Salatblätter|||150
+X203850|Griechischer Salat|griechischer Salat;Bauernsalat;Hirtensalat;griechischer Bauernsalat;Salat mit Feta;Salat mit Schafskäse|||200/300/400
+X201400*250+Y583212*120|Salat mit Hähnchen|Salat mit Hähnchen;Salat mit Hähnchenbrust;Salat mit Pute;Salat mit Putenstreifen;Salat mit Hähnchenstreifen;Salat mit Putenbrust;Salat mit Huhn|||370
+G103100*140+Y562032*100+X354040*40+M306400*15+X434442*20|Caesar Salad|Caesar Salad;Caesar Salat;Cäsar Salat;Cäsarsalat;Cesar Salat|||315
+X201740|Gurkensalat|Gurkensalat|||150
+X255010|Tomatensalat|Tomatensalat;Tomaten Zwiebel Salat|||150
+X208312|Tomate-Mozzarella|Tomate Mozzarella;Tomaten Mozzarella;Tomaten mit Mozzarella;Caprese;Insalata Caprese|||200
+X238310|Krautsalat|Krautsalat;Weißkrautsalat;Coleslaw;Cole Slaw;Farmersalat;Rohkostsalat;Möhrensalat;Karottensalat;Selleriesalat|||120
+X1A7020|Wurstsalat|Wurstsalat;Schweizer Wurstsalat;bayrischer Wurstsalat;Fleischwurstsalat|||200
+X1A7050|Fleischsalat|Fleischsalat|||50
+E111132*68+Q993000*25+M141300*7|Eiersalat|Eiersalat|||60
+X1A4010|Geflügelsalat|Geflügelsalat;Hähnchensalat|||80
+X1A8060|Thunfischsalat|Thunfischsalat|||200
+X295460|Nizza-Salat|Nizza Salat;Nizzasalat;Salat Nizza;Salat mit Thunfisch|||350
+X203140|Waldorfsalat|Waldorfsalat|||120
+X270112|Obstsalat|Obstsalat;Fruchtsalat|||200
+
+# Eier und Frühstück
+Y740162|Ei, gekocht|Ei;Eier;Eiern;gekochtes Ei;gekochte Eier;Frühstücksei;hartgekochtes Ei|55|1
+Y710142|Spiegelei|Spiegelei;Spiegeleier|55|2
+Y720143|Rührei|Rührei;Rühreier|60|3||Ei
+Y720643|Rührei mit Speck|Rührei mit Speck;Eier mit Speck;Rührei mit Bacon;Rührei mit Schinken|75|3||Ei
+Y730163|Omelett|Omelett;Omelette;Gemüseomelett;Käseomelett|60|3||Ei
+X651112|Bauernfrühstück|Bauernfrühstück;Hoppelpoppel;Bauernomelett|||350
+Y740453|Eier in Senfsoße|Eier in Senfsoße;Senfeier;Eier mit Senfsoße|||300
+B271000*100+W424000*50+Y710142*110+Q611000*10|Strammer Max|Strammer Max|||270
+B511000|Brötchen|Brötchen;Semmel;Weizenbrötchen;Schrippe;Weckle;Rundstück;Doppelbrötchen;Kaiserbrötchen;Aufbackbrötchen;!Weck|55|1
+B401000|Vollkornbrötchen|Vollkornbrötchen;Körnerbrötchen;Mehrkornbrötchen;Roggenbrötchen;Dinkelbrötchen;Kürbiskernbrötchen;Mohnbrötchen;Sesambrötchen|65|1
+B723000|Laugengebäck|Brezel;Breze;Brezn;Laugenbrezel;Laugenbrötchen;Laugenstange;Laugenecke;Laugengebäck;Bretzel|85|1
+X061410|Butterbrezel|Butterbrezel;Butterbreze|110|1
+B271000|Brot|Brot;Mischbrot;Graubrot;Bauernbrot;Roggenbrot;Roggenmischbrot;Schwarzbrot;Brotscheibe;Weizenmischbrot;Sauerteigbrot;Landbrot|50|2||Scheibe
+B101000|Vollkornbrot|Vollkornbrot;Körnerbrot;Pumpernickel;Eiweißbrot;Dinkelbrot|50|2||Scheibe
+B314000|Toast|Toast;Toastbrot;Buttertoast;Toastscheibe;Sandwichtoast;Vollkorntoast|28|2||Scheibe
+B311000|Weißbrot|Weißbrot;Ciabatta;Fladenbrot;Pita;Pitabrot;Naan;Naanbrot;Focaccia|40|2||Scheibe
+B781200|Baguette|Baguette;Stangenbrot;Baguettescheibe|20|4||Scheibe
+B781200*75+Y790160*25|Kräuterbaguette|Kräuterbaguette;Knoblauchbaguette;Knoblauchbrot;Kräuterbutterbaguette|25|4||Scheibe
+B6A2000|Knäckebrot|Knäckebrot;Zwieback|10|2||Scheibe
+C532700|Reiswaffel|Reiswaffel;Maiswaffel|8|3
+D771600|Croissant|Croissant;Buttercroissant;Hörnchen;Buttercroissants|55|1
+D7A5600|Schokobrötchen|Schokobrötchen;Schokocroissant;Schoko Croissant;Pain au Chocolat;Schokohörnchen|75|1
+D7A5500|Rosinenbrötchen|Rosinenbrötchen;Milchbrötchen;Hefezopf;Zopf;Rosinenbrot;Hefebrötchen|60|1
+B511000*55+Q611000*8+W254000*27|Belegtes Brötchen|belegtes Brötchen;Wurstbrötchen;Salamibrötchen;Schinkenbrötchen;Wurstsemmel;Schinkensemmel;Salamisemmel;belegte Semmel|90|1
+B511000*55+Q611000*8+M402600*30|Käsebrötchen|Käsebrötchen;Käsesemmel|93|1
+B511000*55+Q611000*8+U020100*60|Mettbrötchen|Mettbrötchen;Hackepeterbrötchen;Mettsemmel;Hackepetersemmel;Gehacktesbrötchen|123|1
+B271000*50+Q611000*8+W254000*27|Belegtes Brot|belegtes Brot;Wurstbrot;Schinkenbrot;Salamibrot;Leberwurstbrot;Wurstbemme;Abendbrotschnitte;!Bemme;!Stulle;!Schnitte;Wurstschnitte;belegte Schnitte|85|2||Scheibe
+B271000*50+Q611000*8+M402600*30|Käsebrot|Käsebrot;Käsebemme;Käsestulle;Käseschnitte|88|2||Scheibe
+B271000*50+Q611000*10|Butterbrot|Butterbrot;Butterbemme;Brot mit Butter|60|2||Scheibe
+B271000*50+Q860000*15|Schmalzbrot|Schmalzbrot;Fettbemme;Fettbrot;Fettschnitte;Griebenschmalzbrot|65|2||Scheibe
+X070060|Sandwich|Sandwich;Clubsandwich;Club Sandwich;Panini;belegtes Baguette;Baguettebrötchen;belegtes Ciabatta;!Sub|190|1
+B314000*28+W424000*30+F501100*40+M402600*30|Toast Hawaii|Toast Hawaii;Toast Hawai;Hawaiitoast;überbackener Toast;Käsetoast;Schinken Käse Toast;Croque;Croque Monsieur|128|2
+M402600|Käse|Käse;Gouda;Käsescheibe;Emmentaler;Edamer;Schnittkäse;Tilsiter;Bergkäse;Butterkäse;Käsewürfel;Hartkäse;Käseaufschnitt|30|1||Scheibe
+M307700|Raclettekäse|Raclettekäse|30|5||Scheibe
+M602700|Weichkäse|Camembert;Brie;Weichkäse|||50
+Y780863|Gebackener Camembert|gebackener Camembert;Backcamembert;panierter Camembert;gebackener Käse|75|2
+M710800|Frischkäse|Frischkäse;Philadelphia;Kräuterfrischkäse|||30
+M012200|Feta|Feta;Schafskäse;Hirtenkäse;Schafkäse;Fetakäse|||60
+M032100|Mozzarella|Mozzarella|125|0.5||Kugel
+M524562|Grillkäse|Halloumi;Grillkäse;Ofenkäse|||100
+M306400|Parmesan|Parmesan;Reibekäse;geriebener Käse;Streukäse|||15
+S132000|Marmelade|Marmelade;Konfitüre;Gelee;Fruchtaufstrich;Pflaumenmus|||20
+S120000|Honig|Honig;Ahornsirup;Sirup|||15
+S145000|Nuss-Nougat-Creme|Nutella;Nuss Nougat Creme;Schokocreme;Schokoaufstrich;Nusscreme;Nudossi|||20
+H880200|Erdnussbutter|Erdnussbutter;Erdnussmus;Erdnusscreme;Mandelmus|||20
+X092410|Müsli mit Milch|Müsli;Müsli mit Milch;Müsli mit Joghurt;Birchermüsli;Bircher Müsli;Müsli mit Obst;Schokomüsli|||250
+X0A1000|Cornflakes mit Milch|Cornflakes;Cornflakes mit Milch;Frosties;Cerealien;Schokopops|||230
+X9A2100|Porridge|Porridge;Haferbrei;Oatmeal;Overnight Oats;Haferflocken mit Milch;Haferflocken mit Wasser|||300
+C133000|Haferflocken|Haferflocken;Hafer Flocken;kernige Haferflocken;zarte Haferflocken|||50
+X0A3000|Granola|Granola;Knuspermüsli;Knuspermüsli trocken|||45
+M141300|Joghurt|Joghurt;Naturjoghurt;griechischer Joghurt;Jogurt|||150
+M241300|Fruchtjoghurt|Fruchtjoghurt;Erdbeerjoghurt;Joghurt mit Frucht;Vanillejoghurt|||150
+M713200|Quark|Quark;Magerquark;Speisequark|||200
+Y771510|Kräuterquark|Kräuterquark;Quark mit Kräutern|||150
+Y880250|Früchtequark|Früchtequark;Fruchtquark;Quark mit Früchten;Quarkspeise;Quark mit Obst|||200
+M710100|Skyr|Skyr|||150
+M711100|Hüttenkäse|Hüttenkäse;körniger Frischkäse|||150
+
+# Kuchen, Gebäck, Süßes
+D470100|Käsekuchen|Käsekuchen;Quarkkuchen;Cheesecake;Käsetorte;New York Cheesecake|140|1
+D187300|Apfelkuchen|Apfelkuchen;gedeckter Apfelkuchen;Apfelstreuselkuchen;Apfeltorte;Apple Pie|130|1
+D1A3100|Obstkuchen|Obstkuchen;Pflaumenkuchen;Zwetschgenkuchen;Zwetschgendatschi;Kirschkuchen;Rhabarberkuchen;Erdbeerkuchen;Aprikosenkuchen;Beerenkuchen;Mandarinenkuchen;Kirschstreuselkuchen|130|1
+D461500|Streuselkuchen|Streuselkuchen;Butterkuchen;Zuckerkuchen;Blechkuchen;Streuselschnecke|80|1
+D4A6000|Eierschecke|Eierschecke;Dresdner Eierschecke;Freiberger Eierschecke|130|1
+D461300|Bienenstich|Bienenstich|110|1
+D4A6300|Mohnkuchen|Mohnkuchen;Mohnstreuselkuchen|110|1
+D300600|Schwarzwälder Kirschtorte|Schwarzwälder Kirschtorte;!Schwarzwälder;Kirschtorte|140|1
+D313500|Sahnetorte|Torte;Sahnetorte;Käsesahnetorte;Käsesahne;Joghurttorte;Himbeertorte;Erdbeertorte;Obsttorte;Schokosahnetorte;Hochzeitstorte;Geburtstagstorte;Eierlikörtorte|125|1
+D320100|Buttercremetorte|Buttercremetorte;Frankfurter Kranz;Cremetorte;Marzipantorte|110|1
+D433300|Schokoladenkuchen|Schokoladenkuchen;Schokokuchen;Schokotorte;Schokoladentorte;Sachertorte;Lava Cake;Schokoküchlein;Donauwelle|95|1
+D4A2000|Brownie|Brownie;Brownies|60|1
+D422600|Kuchen|Kuchen;Rührkuchen;Marmorkuchen;Zitronenkuchen;Sandkuchen;Gugelhupf;Nusskuchen;Möhrenkuchen;Karottenkuchen;Karottentorte;Geburtstagskuchen;Kuchenstück;Bananenbrot|95|1
+D463100|Stollen|Stollen;Christstollen;Dresdner Stollen;Weihnachtsstollen;Butterstollen;Rosinenstollen;Mandelstollen;Marzipanstollen;Stolle;Mohnstollen|60|1||Scheibe
+D630400|Plätzchen|Plätzchen;Weihnachtsplätzchen;Butterplätzchen;Kekse;Keks;Gebäck;Weihnachtsgebäck;Butterkeks;Cookie;Cookies;Spritzgebäck;Mürbeteigplätzchen;Linzer Plätzchen|12|4
+D753500|Vanillekipferl|Vanillekipferl;Vanillehörnchen|8|5
+D610500|Zimtstern|Zimtstern;Zimtsterne|10|4
+D650400|Lebkuchen|Lebkuchen;Elisenlebkuchen;Pfefferkuchen;Pulsnitzer Pfefferkuchen;Nürnberger Lebkuchen;Lebkuchenherz;Magenbrot|40|1
+D650100|Dominostein|Dominostein;Dominosteine|12|4
+D730600|Spekulatius|Spekulatius|8|5
+D660300|Kokosmakrone|Kokosmakrone;Makrone;Makronen|15|3
+S465000|Gebrannte Mandeln|gebrannte Mandeln;gebrannte Nüsse|||100
+D7A6000*82+S132000*18|Berliner|Berliner;Krapfen;Faschingskrapfen;Kräppel;Kreppel|85|1
+D741000|Donut|Donut;Doughnut;Donuts|60|1
+D7A5300|Hefeteilchen|Zimtschnecke;Franzbrötchen;Nussschnecke;Puddingschnecke;Rosinenschnecke;Mohnschnecke;Plunder;Plunderteilchen;Teilchen;Schnecke;Apfeltasche;Kirschtasche;Quarktasche;Puddingbrezel;Nussecke;Schweinsohr;süßes Stückchen|100|1
+D7A6600|Quarkbällchen|Quarkbällchen;Mutzen;Schmalzgebäck;Schmalzkuchen|25|5
+Y881812|Quarkkeulchen|Quarkkeulchen;Quarkkäulchen|60|4
+D400400|Muffin|Muffin;Schokomuffin;Blaubeermuffin;Heidelbeermuffin;Cupcake|80|1
+D621000|Waffel|Waffel;Waffeln;belgische Waffel;Herzwaffel|80|1
+X929212|Eierkuchen|Eierkuchen;Pfannkuchen;Palatschinke;Palatschinken;Pancake;Pancakes;Crêpe;Crêpes;Plinsen;Plinse|80|2
+Y890342|Kaiserschmarrn|Kaiserschmarrn;Kaiserschmarren|||300
+D540100|Apfelstrudel|Apfelstrudel;Strudel;Quarkstrudel;Topfenstrudel;Kirschstrudel|150|1
+Y812962|Arme Ritter|Arme Ritter;French Toast|80|2||Scheibe
+Y845143|Bratapfel|Bratapfel|170|1
+X810033|Milchreis|Milchreis;Milchreis mit Zimt und Zucker;Milchreis mit Zucker und Zimt|||200/300/400
+X951113|Grießbrei|Grießbrei|||200/300/400
+Y862143|Pudding|Pudding;Vanillepudding;Schokopudding;Schokoladenpudding;Grießpudding;Götterspeise;Wackelpudding|||150
+Y855053|Rote Grütze|Rote Grütze|||150
+X361163|Vanillesoße|Vanillesoße|||70
+Y871363|Mousse au Chocolat|Mousse au Chocolat;Schokomousse;Mousse;Schokoladenmousse|||100
+Y8D5010|Tiramisu|Tiramisu|||130
+Y8A5020|Panna cotta|Panna Cotta;Pannacotta|||120
+Y8A5000|Crème brûlée|Crème Brûlée|||110
+S241000|Eis|Eis;Eiskugel;Vanilleeis;Schokoeis;Schokoladeneis;Erdbeereis;Eiscreme;Speiseeis;Fruchteis;Milcheis;Softeis;Sorbet;!McFlurry;!Sundae|60|2||Kugel
+S241000*180+M173800*40+X362143*20+F301100*20|Eisbecher|Eisbecher;Spaghettieis;Bananensplit;Schwarzwaldbecher;Früchtebecher;Nussbecher;Schokobecher|||260
+S241500|Eis am Stiel|Eis am Stiel;Magnum;Stieleis;Cornetto;Eiswaffel|80|1
+M173800|Schlagsahne|Sahne;Schlagsahne;Schlagobers;!Schlag;Sprühsahne|||30
+Y843143|Apfelmus|Apfelmus;Apfelbrei;Apfelkompott;Kompott;Pflaumenkompott|||100
+S539900|Schokolade|Schokolade;Vollmilchschokolade;Milchschokolade;Schoki;Zartbitterschokolade;Weihnachtsschokolade;Milka;Ritter Sport|5|5
+S539900|Schokoweihnachtsmann|Schokoweihnachtsmann;Schokoladenweihnachtsmann;Schokonikolaus;Schokoosterhase;Schokohase;Weihnachtsmann;Osterhase;Schoko-Osterei|100|1
+S530300|Schokoriegel|Schokoriegel;Snickers;!Mars;Twix;Kitkat;Kit Kat;Bounty;Hanuta;Knoppers;Kinder Bueno;Kinderbueno;Kinder Country|45|1
+S530300|Kleiner Schokoriegel|Duplo;Kinderriegel;Kinder Riegel;Miniriegel|19|1
+S610000|Praline|Praline;Pralinen;Konfekt;Ferrero Rocher;Rocher;Toffifee;!Merci;Raffaello;Lindor|12|3
+S640000|Rumkugel|Rumkugel;Rumkugeln|25|1
+S420000|Marzipan|Marzipan;Marzipanbrot;Marzipankartoffeln|8||40
+S361000|Fruchtgummi|Gummibärchen;Fruchtgummi;Haribo;Weingummi;Lakritz;Lakritze;Süßigkeiten|2.5||50
+S311000|Bonbon|Bonbon;Bonbons;Zuckerstange|5|2
+S582200|Schokokuss|Schokokuss;Schaumkuss;Dickmanns|25|1
+S830000|Müsliriegel|Müsliriegel;Haferriegel;Nussriegel;Energieriegel|30|1
+K280100|Chips|Chips;Kartoffelchips;Stapelchips;Pringles|2||60
+C546000|Nachos|Nachos;Tortillachips;Tortilla Chips|||60
+C546000*90+X327143*70+X3A7040*30|Nachos überbacken|Nachos mit Käse;überbackene Nachos;Nachos überbacken;Nachos mit Käsesoße|||190
+D041000|Erdnussflips|Erdnussflips;Flips|||50
+D064000|Salzgebäck|Salzstangen;Salzgebäck;Salzbrezeln;Cracker;Knabbergebäck;Knabberzeug|2||40
+C519000|Popcorn|Popcorn|||40/80/150
+H110700|Nüsse|Nüsse;Erdnüsse;Nussmischung;Nussmix;gesalzene Erdnüsse;Cashews;Cashewkerne;Pistazien|1.5||30
+H210100|Mandeln|Mandeln;Haselnüsse;Studentenfutter|1.2||30
+
+# Obst und Gemüse, roh
+F110100|Apfel|Apfel|150|1
+F503100|Banane|Banane|120|1
+F603100|Orange|Orange;Apfelsine|160|1
+F606100|Mandarine|Mandarine;Clementine;Klementine;Satsuma|60|2
+F130100|Birne|Birne|160|1
+F312100|Weintrauben|Weintrauben;Trauben;Weintraube|5||125
+F301100|Erdbeeren|Erdbeeren;Beeren;Erdbeere|12||150
+F304100|Heidelbeeren|Heidelbeeren;Blaubeeren;Johannisbeeren;Brombeeren|2||100
+F302100|Himbeeren|Himbeeren|4||100
+F514100|Kiwi|Kiwi|75|1
+F535100|Melone|Melone;Wassermelone;Honigmelone|||300|||200
+F501100|Ananas|Ananas|||120|||60
+F516100|Mango|Mango|200|0.5
+F203100|Pfirsich|Pfirsich;Nektarine|125|1
+F220100|Pflaume|Pflaume;Pflaumen;Zwetschge;Zwetschgen;Aprikose;Aprikosen|35|4
+F211100|Kirschen|Kirschen;Süßkirschen|7||125
+F502100|Avocado|Avocado|140|0.5
+X2A3000|Obst|Obst;Früchte;Obstteller|||150
+F504400|Datteln|Datteln;Feigen;Trockenobst;Trockenfrüchte|8|3
+F840100|Rosinen|Rosinen|||20
+G561100|Tomate|Tomate|80|1
+G561100|Kirschtomaten|Kirschtomaten;Cocktailtomaten;Cherrytomaten;Kirschtomate|15|6
+G520100|Gurke|Gurke;Salatgurke;Gurkenscheiben;Rohkost;Gemüsesticks;Rohkostteller|350||120
+G520802|Gewürzgurke|Gewürzgurke;saure Gurke;Essiggurke;Spreewaldgurke;Cornichon|30|2
+G542100|Paprika|Paprika;Paprikaschote;Paprikastreifen|150|1
+G620100|Möhre|Möhre;Möhren;Karotte;Karotten|80|1
+G691100|Radieschen|Radieschen|10|6
+H510802|Oliven|Olive;Oliven|4|8
+
+# Getränke, in ml
+P163000|Bier|Bier;Pils;Pilsner;!Helles;!Export;!Lager;Lagerbier;Landbier;Kellerbier;Schwarzbier;Kölsch;Altbier;Zwickel;!Maß|||300/500/500||ml
+P151100|Weizenbier|Weizenbier;Hefeweizen;Weißbier;!Weizen|||300/500/500||ml
+P163100|Bier, alkoholfrei|alkoholfreies Bier;Bier alkoholfrei;alkoholfreies Weizen;Weizen alkoholfrei;alkoholfreies Weizenbier;alkoholfreies Hefeweizen;alkoholfreies Pils|||330/500/500||ml
+P192000|Radler|Radler;!Alster;Biermischgetränk;!Diesel;Alsterwasser;Berliner Weisse|||300/500/500||ml
+P172000|Bockbier|Bockbier;Weihnachtsbier;Starkbier;Doppelbock|||300/500/500||ml
+P122000|Malzbier|Malzbier;Malztrunk|||330||ml
+P2A3000|Rotwein|Rotwein;Wein|||100/200/250||ml
+P210000|Weißwein|Weißwein;Rosé;Roséwein;Riesling;Grauburgunder;Pinot Grigio;Chardonnay;Müller Thurgau|||100/200/250||ml
+P285000|Weinschorle|Weinschorle;Weißweinschorle|||200/250/400||ml
+P281000|Glühwein|Glühwein;Punsch;Feuerzangenbowle;Weihnachtspunsch;Kirschglühwein|||200||ml
+P8A3000|Eierpunsch|Eierpunsch|||200||ml
+P2A6000|Sekt|Sekt;Prosecco;Champagner;Crémant|||100||ml
+P3A2000|Sekt mit Orangensaft|Sekt mit Orangensaft;Sekt Orange;Mimosa|||100||ml
+P2A6000*90+P560100*60+N120000*30|Aperol Spritz|Aperol Spritz;Aperol;!Spritz;Lillet;Lillet Wild Berry;Campari Spritz|||200||ml
+P9A8100|Hugo|!Hugo|||200||ml
+P9A9000|Cocktail|Cocktail;Caipirinha;Pina Colada;Mai Tai;Sex on the Beach;Tequila Sunrise;Zombie;Long Island Iced Tea|||250||ml
+P9A4000|Longdrink|Longdrink;Gin Tonic;Mojito;Cuba Libre;Wodka Cola;Whisky Cola;Whiskey Cola;Cola Rum;Rum Cola;Wodka Energy;Moscow Mule;Mischgetränk|||250||ml
+P730000|Schnaps|Schnaps;!Korn;Doppelkorn;Wodka;!Rum;Whisky;Whiskey;Obstler;!Shot;!Gin;Tequila;Grappa;Ouzo;Raki;Weinbrand;Cognac;Goldkrone|||20/20/40||ml
+P560000|Kräuterlikör|Kräuterlikör;Likör;Jägermeister;Pfeffi;Pfefferminzlikör;Amaretto;Limoncello|||20/20/40||ml
+P546000|Eierlikör|Eierlikör;Baileys;Sahnelikör|||20/40/60||ml
+N330000|Cola|Cola;Coca Cola;Pepsi;Spezi;Mezzo Mix;Club Cola;Vita Cola;Energydrink;Energy Drink;Red Bull;!Energy;!Monster;Monster Energy|||200/330/500||ml
+N310300|Limonade|Limonade;Limo;Fanta;Sprite;Orangenlimonade;Zitronenlimonade;Brause;Fassbrause;Bionade;Softdrink;Erfrischungsgetränk;!Tonic;Bitter Lemon;Ginger Ale;Kinderpunsch;Vitamalz;Schorle süß|||200/330/500||ml
+N331000|Zuckerfreie Cola|Cola Zero;Cola Light;Zero Cola;Pepsi Max;!Zero;Coke Zero;zuckerfreie Limonade;Limo zuckerfrei;Zuckerfreie Cola|||200/330/500||ml
+N019000|Eistee|Eistee|||200/330/500||ml
+F603600|Orangensaft|Orangensaft;O-Saft;Saft;Apfelsaft;Multivitaminsaft;Fruchtsaft;Ananassaft;Maracujasaft;Kirschsaft;Grapefruitsaft|||200||ml
+F311600|Traubensaft|Traubensaft;Johannisbeersaft;Johannisbeernektar;Bananensaft;Kirschnektar|||200||ml
+N256000|Saftschorle|Apfelschorle;Apfelsaftschorle;Saftschorle;Fruchtschorle;Schorle;Johannisbeerschorle;Orangensaftschorle;Rhabarberschorle|||200/300/500||ml
+F033600|Smoothie|Smoothie|||250||ml
+N410100|Kaffee|Kaffee;schwarzer Kaffee;Filterkaffee;Americano;Kaffee schwarz|||150/200/300||ml
+N410100*92+M111300*8|Kaffee mit Milch|Kaffee mit Milch;Kaffee mit etwas Milch;Kaffee mit Schuss Milch|||150/200/300||ml
+N410300|Kaffee mit Milch und Zucker|Kaffee mit Milch und Zucker;Kaffee mit Zucker und Milch|||150/200/300||ml
+S111000|Zucker|Zucker;Würfelzucker;Zuckerwürfel;Zimt und Zucker;Zucker und Zimt;Zimtzucker|5|1||TL
+N410600|Kaffee mit Zucker|Kaffee mit Zucker|||150/200/300||ml
+N414000|Cappuccino|Cappuccino;Milchkaffee;Café au Lait;Flat White;Cafe Creme mit Milch;Chai Latte;Matcha Latte;Café Latte|||180/200/300||ml
+N418000|Latte macchiato|Latte Macchiato;!Latte;Caffè Latte;Iced Latte|||200/300/400||ml
+Y997043|Eiskaffee|Eiskaffee;Eisschokolade;Frappé;Frappuccino|||300||ml
+N411100|Espresso|Espresso;!Mokka|||30/40/80||ml
+M206300|Heiße Schokolade|Kakao;heiße Schokolade;Trinkschokolade;heißer Kakao|||200/250/350||ml
+N630000|Tee|Tee;Früchtetee;Kräutertee;Schwarztee;Pfefferminztee;Kamillentee;Grüntee;grüner Tee;schwarzer Tee|||200||ml
+N120000|Wasser|Wasser;Mineralwasser;Sprudel;Leitungswasser;Selters;Selter;Sprudelwasser|||200/300/500||ml
+M111200|Milch|Milch;Buttermilch;Kefir;Ayran|||200||ml
+C660000|Haferdrink|Haferdrink;Hafermilch;Sojamilch;Sojadrink;Mandelmilch;Mandeldrink|||200||ml
+M2H7300|Milchshake|Milchshake;!Shake;Milkshake;Bananenmilch;Erdbeermilch|||200/300/400||ml
+H154000|Kokosmilch|Kokosmilch|||100||ml
+
+# Geselliges Essen
+M307700*200+X610042*250+W424000*50+X554043*100|Raclette|Raclette;Racletteabend;Raclette Abend|||600
+Y780163*220+B781200*150|Käsefondue mit Brot|Käsefondue|||370
+Y134022*200+B781200*80+Q999000*50+X201400*100|Fleischfondue mit Beilagen|Fondue;Fleischfondue;Fondue Chinoise|||430
+
+# Ergänzungen
+T207182*96+Q120000*4|Fischfilet, gebraten|Fischfilet;Fisch;gebratener Fisch;Seelachs;Seelachsfilet;Rotbarsch;Rotbarschfilet;Kabeljau;Kabeljaufilet;Dorsch;Zander;Zanderfilet;Skrei;Steinbeißer;Pangasius;Heilbutt;Fischteller;Fischplatte|150|1
+Y231133|Saltimbocca|Saltimbocca;Saltimbocca alla Romana|||180
+Y291223|Ossobuco|Ossobuco;Osso Buco;Kalbshaxe;Beinscheibe|||280
+Y244023|Ragout fin|Ragout fin;Würzfleisch;Königinpastete|||200
+Y335012*130+Y244023*100+M402600*30|Steak au four|Steak au four|260|1
+U063182*60+U063172*40|Köfte|Köfte;Köfta;Adana Kebab;Adana Köfte;Adana;Suzukakia;Sutzukakia;Suzuki|60|3
+U063182*85+M012200*15|Bifteki|Bifteki;gefülltes Bifteki|200|1
+Y175022|Kutteln, sauer|Kutteln;Kuttelflecke;Fleckesuppe;Kuttelsuppe;saure Kutteln;!Flecke|||300
+U185132*100+Q993000*25+T121702*25|Vitello Tonnato|Vitello Tonnato|||150
+U211100*85+Q120000*8+M306400*7|Carpaccio|Carpaccio;Rindercarpaccio;Carpaccio vom Rind|||120
+Y562032*85+H880200*15|Satay-Spieße|Satay;Saté;Satéspieße;Satay Spieße;Hähnchen Satay|45|4
+Y021312*100+X677042*180+X530353*100+X572143*70+Y352212*80+Y843143*60+H120100*10|Neinerlaa|Neinerlaa;Neunerlei;Erzgebirgisches Neunerlei;Weihnachtsneunerlei|||600
+X693412|Labskaus|Labskaus|||350
+X462023|Fleischeintopf|Pichelsteiner;Pichelsteiner Eintopf;Fleischeintopf;Irish Stew;Tajine;Tagine|||400
+X425163|Minestrone|Minestrone|||250/350/450
+V413182*50+H154000*90+K701152*30+X412513*180|Tom Kha Gai|Tom Kha Gai;Tom Kha;Kokossuppe;Kokos-Curry-Suppe|||350
+E401032*200+U185132*90+G520100*80+Q120000*8|Reisnudelsalat mit Rind|Bun Bo;Bun Bo Nam Bo;Reisnudelsalat|||380
+E401032*150+U185132*60+X412513*340|Asiatische Nudelsuppe|Ramen;Pho;Udon;Udonsuppe;Udon Suppe;Bun Bo Hue;Laksa;asiatische Nudelsuppe|||550
+X760712|Teigtaschen, asiatisch|Gyoza;Gyozas;Dim Sum;Wan Tan;Wantan;Jiaozi;Momos|25|6
+E401032*45+Y689132*15+G520100*50|Sommerrolle|Sommerrolle;Sommerrollen;Reispapierrolle|110|2
+X9A3030|Samosa|Samosa;Samosas;Pakora|70|2
+X521043*70+M032100*30|Palak Paneer|Palak Paneer;Saag Paneer|||350
+M2L2300|Lassi|Lassi;Mango Lassi;Mangolassi;Trinkjoghurt;Joghurtdrink|||300||ml
+T410100|Sashimi|Sashimi|||120
+X574512|Edamame|Edamame|||120
+G321132|Kimchi|Kimchi|||80
+H960000|Hummus|Hummus;Humus|||60
+Y740162*110+X321263*200+Q120000*8|Shakshuka|Shakshuka;Schakschuka|||320
+X658012|Kartoffel-Omelett|Tortilla;spanische Tortilla;Tortilla Española;Kartoffelomelett|||200
+B783012*30+U050182*45+M402600*12+G520100*25|Taco|Taco;Tacos|112|3
+X5A7000*50+Y036122*25+K130262*25|Tapas, gemischt|Tapas;gemischte Tapas|||300
+X820162*150+Y640312*60+F502100*40+X518053*110+Q999000*20|Bowl|Bowl;Buddha Bowl;Poke Bowl;Veggie Bowl;Salatbowl;Reisbowl;Lachsbowl|||400
+F033600*230+C514200*40+F503100*60|Smoothie Bowl|Smoothie Bowl;Açai Bowl|||330
+Y740162*110+B314000*56+W424000*40+X371043*60|Eggs Benedict|Eggs Benedict;Eier Benedict|||270
+B511000*55+Y332132*110+Q993000*12+G520100*20|Schnitzelbrötchen|Schnitzelbrötchen;Schnitzelsemmel;Schnitzel im Brötchen;Schnitzelweckle|200|1
+B511000*55+Y036122*100+R141100*15|Frikadellenbrötchen|Frikadellenbrötchen;Bulettenbrötchen;Fleischpflanzerlsemmel;Frikadelle im Brötchen;Bulette im Brötchen|170|1
+B271000*110+W254000*60+M402600*40+Q611000*15+G520100*35|Brotzeit|Brotzeit;Brotzeitplatte;Vesperplatte;Brotzeitteller|||260
+W254000*50+W140000*25+W424000*25|Wurstplatte|Wurstplatte;Aufschnittplatte;Schlachteplatte;Wurstauswahl|||120
+M402600|Käseplatte|Käseplatte;Käsebrett;Käseauswahl;Käseteller|||120
+M863000|Obazda|Obazda;Obatzda;Obatzter|||80
+M730100|Harzer Käse|Harzer Käse;Handkäse;Handkäse mit Musik;Harzer Roller;Sauermilchkäse;Stinkerkäse;!Harzer|||100
+W193000|Kabanossi|Kabanos;Kabanossi;Cabanossi;Bifi;Minisalami;Pfefferbeißer;Sucuk;Chorizo|25|2
+W191000|Landjäger|Landjäger|50|2
+T780152|Austern|Auster;Austern|15|6
+T730132|Hummer|Hummer;Languste|||150
+C558000|Seitan|Seitan|||130
+D461602|Brioche|Brioche;Brioches|50|1
+X929212|Poffertjes|Poffertjes|12|12
+S450000|Nougat|Nougat;Nugat|10||20
+D7A7700|Kalter Hund|Kalter Hund;kalte Schnauze;Kekstorte|60|1
+S111000|Zuckerwatte|Zuckerwatte|||30
+F110100*82+S111000*18|Kandierter Apfel|kandierter Apfel;Liebesapfel;Paradiesapfel|180|1
+H230162|Maronen|Maroni;Maronen;Marone;Esskastanien;Edelkastanien;heiße Maroni|10|10
+P287000|Bowle|Bowle;Sangria;Kalte Ente;Erdbeerbowle|||200||ml
+S111000*10+M111200*20+N120000*70|Bubble Tea|Bubble Tea;Milchtee|||500||ml
+N259000|Isotonisches Getränk|Isotonisches Getränk;Iso-Drink;Isodrink;Isogetränk;Isostar;Gatorade;Powerade;Elektrolytgetränk;Sportgetränk|||500||ml
+S111000*65+N120000*35|Energie-Gel|Energy Gel;Energie Gel;Energiegel;Energygel;Gel|40|1
+@WHEY*9+M111200*91|Proteinshake mit Milch|Proteinshake;Eiweißshake;Protein Shake;Eiweiß Shake;Proteindrink;Whey Shake;Proteinshake mit Milch;Eiweißshake mit Milch;Whey mit Milch|||330||ml
+@WHEY*9+N120000*91|Proteinshake mit Wasser|Proteinshake mit Wasser;Eiweißshake mit Wasser;Protein Shake mit Wasser;Whey mit Wasser|||330||ml
+@WHEY*100|Proteinpulver|Proteinpulver;Eiweißpulver;Whey;Whey Protein|||30
+@WHEY*35+S830000*65|Proteinriegel|Proteinriegel;Eiweißriegel;Protein Riegel|50|1
+M713100*75+Y862143*25|Proteinpudding|Proteinpudding;Protein Pudding;High Protein Pudding;Eiweißpudding|||200
+G331100|Kohlrabi|Kohlrabi|200||150
+X572612|Chinakohl, gedünstet|Chinakohl;Pak Choi;Pak Choy;Mangold|||150
+C320032|Buchweizen, gekocht|Buchweizen|||180
+X548163|Zwiebeln, gebraten|Zwiebel;Zwiebeln|60||50
+E401032*110+X444143*190|Fertigterrine|!Terrine;Minuten Terrine;Minutenterrine;Cup Noodles;Instantnudelsuppe|||300
+H120100|Walnüsse|Walnuss;Walnüsse;Walnusskerne;Pekannüsse|5||30
+M307700*200+X610042*250+W424000*50+X554043*100|Raclette-Pfännchen|Raclettepfännchen;Raclette Pfännchen|110|5
+M176800|Crème fraîche|Creme fraiche;Schmand;saure Sahne;Sauerrahm|||30

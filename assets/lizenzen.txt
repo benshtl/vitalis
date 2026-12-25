@@ -6,6 +6,7 @@ VITALIS verwendet diese freien Bausteine. Ihre Lizenztexte stehen darunter.
 - Tabler Icons (MIT)
 - Schrift Archivo (SIL OFL 1.1)
 - Schrift Geist (SIL OFL 1.1)
+- Nährwerte aus dem Bundeslebensmittelschlüssel 4.0 (CC BY 4.0)
 
 
 ==============================================================================
@@ -716,3 +717,14 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+==============================================================================
+Bundeslebensmittelschlüssel (BLS) 4.0 – CC BY 4.0
+==============================================================================
+
+Nährwerte für „Mahlzeit beschreiben“:
+Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe.
+DOI 10.25826/Data20251217-134202-0, https://blsdb.de
+Lizenz: Creative Commons Namensnennung 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Geändert: Auswahl von rund 500 Einträgen, Alltagsnamen, Werte gerundet, einzelne Gerichte aus mehreren Einträgen gemischt.
+Proteinpulver mit eigenem Richtwert. Stück- und Portionsgewichte sind Annahmen von VITALIS und stammen nicht aus dem BLS.

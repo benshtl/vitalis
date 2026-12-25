@@ -340,6 +340,7 @@
   const Where = () => {
     const T = [
       ['Plan, Dienst, Training, Ernährung, Erholung', 1, 1],
+      ['Mahlzeit beschreiben, ohne Wiegen', 1, 1],
       ['Ohne Internet nutzbar', 0, 1],
       ['KI-Coach, Rezepte und Fotos mit Claude', 1, 0],
       ['Trainings aus Strava', 1, 0],
