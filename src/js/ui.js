@@ -206,6 +206,12 @@
     useEffect(() => {
       ref.current.querySelector('.bd').scrollTop = 0;
     }, [step]);
+    /* Scrollbarer Text ohne Bedienelemente muss mit der Tastatur erreichbar sein */
+    useEffect(() => {
+      const b = ref.current.querySelector('.bd');
+      if (b.scrollHeight > b.clientHeight + 1 && !b.querySelector('button,input,select,textarea,a[href]')) b.tabIndex = 0;
+      else b.removeAttribute('tabindex');
+    });
     useEffect(() => {
       if (had.current && !had.current.isConnected && document.activeElement === document.body) ref.current.focus({ preventScroll: true });
     });
@@ -309,9 +315,9 @@
     for (const s of st.plan.sessions)
       if (s.date === d && s.status !== 'skipped' && s.start)
         seg(s.status === 'done' ? 'tr dn' : 'tr', a0 + V.hm(s.start), a0 + V.hm(s.start) + Math.max(35, s.dur), V.sport(s.sport).icon, s.title);
-    const B = html`<div class="band">${out}${now != null && html`<i class="nw" style=${{ left: `calc(${now / 14.4}% - 1px)` }}></i>`}</div><div class="hrs"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>`;
+    const B = html`<div class="band" aria-hidden=${onClick ? 'true' : undefined}>${out}${now != null && html`<i class="nw" style=${{ left: `calc(${now / 14.4}% - 1px)` }}></i>`}</div><div class="hrs" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>`;
     return onClick
-      ? html`<button type="button" style=${{ display: 'block', width: '100%' }} onClick=${onClick} aria-label="Tagesansicht öffnen">${B}</button>`
+      ? html`<button type="button" style=${{ display: 'block', width: '100%' }} onClick=${onClick}>${B}<span class="sr">Tagesansicht öffnen</span></button>`
       : html`<div>${B}</div>`;
   };
   /* Belastungsprofil einer Einheit */

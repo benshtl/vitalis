@@ -231,7 +231,9 @@
   };
 
   /* ---------- Oberfläche ---------- */
-  const other = V.WEB ? 'VITALIS in Claude' : 'die Web-App';
+  /** Web-App: Gehört sie zu einem Profil aus Claude? Nur dann ist hier von VITALIS in Claude die Rede. */
+  V.linked = () => !!((ls.get('peer') || {}).in || {}).claude;
+  const other = () => (!V.WEB ? 'die Web-App' : V.linked() ? 'VITALIS in Claude' : 'VITALIS auf dem anderen Gerät');
   /** Text kopieren. Klappt es nicht, wird er zum Markieren gezeigt, nie ein Erfolg vorgetäuscht. */
   V.copy = async text => {
     try {
@@ -307,10 +309,10 @@
       if (ok) c.note();
       setCp(ok);
     };
-    return html`<${Sheet} t=${p.only ? 'Stand aus Claude übernehmen' : 'Sicherungscode'} close=${close}><p class="mu">${p.only ? 'Öffne VITALIS in Claude, dort Profil und „Sicherungscode“, und tippe auf „Code kopieren“. Danach fügst du ihn hier ein.' : `Damit nimmst du deinen Stand mit in ${other} und wieder zurück. Beide speichern getrennt voneinander.`}</p>
+    return html`<${Sheet} t=${p.only ? 'Stand übernehmen' : 'Sicherungscode'} close=${close}><p class="mu">${p.only ? 'Der Code enthält ein fertiges Profil aus VITALIS, zum Beispiel vom Computer oder aus Claude. Dort findest du ihn im Profil unter „Sicherungscode“, tippst auf „Code kopieren“ und fügst ihn hier ein.' : `Damit nimmst du deinen Stand mit in ${other()} und wieder zurück. Beide speichern getrennt voneinander.`}</p>
     ${
       !p.only &&
-      html`<section class="card in col g12"><h3 class="h3">Von hier mitnehmen</h3><p class="sm mu">Enthält Profil, Plan, Dienste, Trainings, Mahlzeiten, Erholungs- und Körperwerte. Der Chat mit dem Coach bleibt hier. Gib den Code nicht weiter, er enthält deine Daten.</p>${out ? (c && c.er ? html`<p class="sm or">Dieser Browser kann den Code nicht erstellen. Nimm stattdessen die Sicherung als Datei.</p>` : html`<${Btn} k="p" w icon=${cp ? 'check' : 'copy'} disabled=${!c} onClick=${copy}>${cp ? 'Code kopiert' : 'Code kopieren'}<//>`) : html`<p class="sm">${own ? 'Du bist im Demo-Profil. Übertragen lässt sich nur dein eigenes.' : 'Du hast noch kein eigenes Profil, das sich übertragen ließe.'}</p>${own && html`<${Btn} w onClick=${() => V.enterOwn()}>Zu meinem Profil<//>`}`}${cp && html`<p class="sm mu" role="status">${Math.max(1, Math.round(c.text.length / 1024))} KB in der Zwischenablage. Öffne ${other}, dort Profil und „Sicherungscode“, und füg ihn ein.</p>`}${
+      html`<section class="card in col g12"><h3 class="h3">Von hier mitnehmen</h3><p class="sm mu">Enthält Profil, Plan, Dienste, Trainings, Mahlzeiten, Erholungs- und Körperwerte. Der Chat mit dem Coach bleibt hier. Gib den Code nicht weiter, er enthält deine Daten.</p>${out ? (c && c.er ? html`<p class="sm or">Dieser Browser kann den Code nicht erstellen. Nimm stattdessen die Sicherung als Datei.</p>` : html`<${Btn} k="p" w icon=${cp ? 'check' : 'copy'} disabled=${!c} onClick=${copy}>${cp ? 'Code kopiert' : 'Code kopieren'}<//>`) : html`<p class="sm">${own ? 'Du bist im Demo-Profil. Übertragen lässt sich nur dein eigenes.' : 'Du hast noch kein eigenes Profil, das sich übertragen ließe.'}</p>${own && html`<${Btn} w onClick=${() => V.enterOwn()}>Zu meinem Profil<//>`}`}${cp && html`<p class="sm mu" role="status">${Math.max(1, Math.round(c.text.length / 1024))} KB in der Zwischenablage. Öffne ${other()}, dort Profil und „Sicherungscode“, und füg ihn ein.</p>`}${
         cp === false &&
         html`<div class="col g6"><p class="sm or" role="alert">Kopieren ging hier nicht. Tippe in das Feld, wähl alles aus und kopiere es selbst.</p><textarea class="inp" readOnly aria-label="Sicherungscode" style=${{ height: 88 }} value=${c.text} onFocus=${e => {
           e.target.select();
@@ -322,7 +324,7 @@
       const r = await V.codeRead(x);
       close();
       nav.sheet('codeCheck', { c: r });
-    }}/></section>${p.only && html`<a class="btn w" href=${V.CLAUDE_URL} target="_blank" rel="noopener"><${Icon} n="ext" s="19" w="2"/>VITALIS in Claude öffnen</a>`}<//>`;
+    }}/></section><//>`;
   };
   V.sheets.codeCheck = ({ p, close }) => {
     const [P] = useState(() => V.codePlan(p.c)),
@@ -343,7 +345,8 @@
       ['Mahlzeit beschreiben, ohne Wiegen', 1, 1],
       ['Ohne Internet nutzbar', 0, 1],
       ['KI-Coach, Rezepte und Fotos mit Claude', 1, 0],
-      ['Trainings aus Strava', 1, 0],
+      ['Garmin, Strava und Apple Health als Datei', 1, 1],
+      ['Trainings direkt aus Strava', 1, 0],
       ['iPhone-Widget', 1, 0],
     ];
     return html`<div class="card in"><table class="tbl" style=${{ fontSize: 14 }}><thead><tr><th scope="col"><span class="sr">Funktion</span></th><th scope="col">Claude</th><th scope="col" style=${{ whiteSpace: 'nowrap' }}>Web-App</th></tr></thead><tbody>${T.map(x => html`<tr key=${x[0]}><td style=${{ paddingBlock: 9 }}>${x[0]}</td>${[x[1], x[2]].map((v, i) => html`<td key=${i}><span class=${v ? 'li' : 'mu2'} style=${{ display: 'inline-block' }}><${Icon} n=${v ? 'check' : 'minus'} s="19" w="2.2"/></span><span class="sr">${v ? 'ja' : 'nein'}</span></td>`)}</tr>`)}</tbody></table></div>`;

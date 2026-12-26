@@ -32,9 +32,10 @@
       bh = V.base(st, 'hrv', d),
       bp = V.base(st, 'rhr', d),
       simple = V.isSimple(st),
+      part = V.halfDay(r),
       k = V.illNow(st, d);
     return html`<div class="two"><div class="col">${k && (k.c.phase === 'ramp' ? html`<${V.IllRow} st=${st}/>` : html`<${V.IllCard} st=${st} k=${k}/>`)}<section class="card col g16"><div class="row g16"><${ui.Gauge} v=${R.score} label=${R.label} size=${150} big=${50}/><div class="col g6 f1"><h2 class="h2" style=${{ fontSize: 19 }}>${A.t}</h2><p class="sm mu">${A.x}</p></div></div>
-      ${R.note && html`<${ui.Note} t="li">${R.note}<//>`}<${Btn} k=${r ? '' : 'p'} icon="clip" onClick=${() => nav.sheet('checkin')}>${r ? 'Check-in bearbeiten' : 'Morgen-Check-in starten'}<//></section>
+      ${R.note && html`<${ui.Note} t="li">${R.note}<//>`}<${Btn} k=${r && !part ? '' : 'p'} icon="clip" onClick=${() => nav.sheet('checkin')}>${part ? 'Körpergefühl ergänzen' : r ? 'Check-in bearbeiten' : 'Morgen-Check-in starten'}<//></section>
     ${A.easier && html`<button type="button" class="card t row g12" onClick=${() => nav.sheet('easier', { id: A.easier.id })}><span class="ic c-orange"><${Icon} n="sliders"/></span><span class="f1 col g2"><span class="md">${A.easier.title} anpassen</span><span class="sm mu">Leichter, kürzer oder an einem anderen Tag</span></span><${Icon} n="right" s="18" c="mu2"/></button>`}
     ${!k && html`<${V.IllRow} st=${st}/>`}
     ${
@@ -109,7 +110,7 @@
       ['fatigue', 'Erschöpfung'],
       ['stress', 'Stress'],
     ].map(k => html`<${ui.Range} key=${k[0]} l=${k[1]} v=${v[k[0]]} on=${x => up({ [k[0]]: x })} min=${1} max=${5} show=${x => S[x - 1]}/>`)}
-    <button type="button" class="row g6 md li" style=${{ minHeight: 40 }} aria-expanded=${m} onClick=${() => setM(!m)}>Messwerte ergänzen<${Icon} n=${m ? 'up' : 'down'} s="17"/></button>${m && html`<div class="grid2"><${ui.Num} l="Ruhepuls" u="bpm" dec=${0} v=${v.rhr} on=${x => up({ rhr: x })} er=${er.rhr}/><${ui.Num} l="HRV (RMSSD)" u="ms" dec=${0} v=${v.hrv} on=${x => up({ hrv: x })} er=${er.hrv}/><${ui.Num} l="Atemfrequenz" u="/min" v=${v.resp} on=${x => up({ resp: x })} er=${er.resp}/><${ui.Num} l="Gewicht" u=${U.wl} v=${v.w} on=${x => up({ w: x })} er=${er.w}/></div><p class="xs mu2">Übertrage die Werte aus deiner Uhr. Eine direkte Verbindung zu Garmin, Apple Health oder WHOOP besteht nicht.</p>`}${
+    <button type="button" class="row g6 md li" style=${{ minHeight: 40 }} aria-expanded=${m} onClick=${() => setM(!m)}>Messwerte ergänzen<${Icon} n=${m ? 'up' : 'down'} s="17"/></button>${m && html`<div class="grid2"><${ui.Num} l="Ruhepuls" u="bpm" dec=${0} v=${v.rhr} on=${x => up({ rhr: x })} er=${er.rhr}/><${ui.Num} l="HRV (RMSSD)" u="ms" dec=${0} v=${v.hrv} on=${x => up({ hrv: x })} er=${er.hrv}/><${ui.Num} l="Atemfrequenz" u="/min" v=${v.resp} on=${x => up({ resp: x })} er=${er.resp}/><${ui.Num} l="Gewicht" u=${U.wl} v=${v.w} on=${x => up({ w: x })} er=${er.w}/></div><p class="xs mu2">Übertrage die Werte aus deiner Uhr. Vergangene Nächte kannst du im Profil unter „Daten importieren“ aus Garmin oder Apple Health übernehmen.</p>`}${
       d === D.today() &&
       !V.illNow(st, d) &&
       html`<button type="button" class="row g8 md mu" style=${{ minHeight: 40 }} onClick=${() => {

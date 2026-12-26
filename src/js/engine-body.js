@@ -78,6 +78,8 @@
     }
     return v.length >= 7 ? { m: avg(v), sd: sd(v), n: v.length, last7: avg(v.slice(0, 7)) } : null;
   };
+  /** Übernommene Nacht, zu der die eigene Einschätzung noch fehlt */
+  V.halfDay = r => !!r && !!(V.SRC || {})[r.src] && r.fatigue == null && r.sore == null;
   V.READY = [
     [78, 'Sehr gut erholt', 'go'],
     [64, 'Bereit', 'ok'],
@@ -993,6 +995,16 @@
         'Starte mit dem Morgen-Check-in, das dauert 20 Sekunden.',
         'Ohne Werte von heute kann VITALIS deine Tagesform nicht einschätzen.',
         { t: 'Check-in', go: 'checkin' },
+      );
+    else if (V.halfDay(st.rec[d]) && min > 240)
+      put(
+        'feel',
+        'recovery',
+        74,
+        'clip',
+        'Deine Nacht ist schon da. Ergänze kurz, wie du dich fühlst.',
+        'Muskelkater, Erschöpfung und Stress misst keine Uhr. Sie zählen mit in die Readiness.',
+        { t: 'Ergänzen', go: 'checkin' },
       );
     if (S.length) {
       const s = S.slice().sort((a, b) => (a.prio || 3) - (b.prio || 3))[0],

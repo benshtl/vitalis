@@ -273,6 +273,8 @@
     React.useSyncExternalStore(syncE.on, () => sync.state + sync.at + sync.err + V.owner);
     return sync;
   };
+  /** Geteilte Ansicht in Claude, in der diese Person nichts dauerhaft speichern kann */
+  V.guest = () => !V.WEB && V.owner === false && ['local', 'memory'].includes(sync.state);
   const setSync = (s, x = {}) => {
     sync.state = s;
     Object.assign(sync, x);
@@ -286,6 +288,8 @@
     else ok = ls.set('own', pack(st)) && ok;
     return ok;
   };
+  /** Sofort auf dem Gerät sichern. false: Der Speicher reicht nicht */
+  V.saveLocal = () => local();
   const save = () => {
     if (st.mode === 'own') dirty = true;
     clearTimeout(timer);
@@ -385,7 +389,7 @@
     let info = {};
     for (const d of docs) {
       const v = d.data();
-      if (!v || d.id === 'inbox' || d.id === 'widget') continue; // gehören nicht zum Profil
+      if (!v || ['inbox', 'widget', 'probe'].includes(d.id)) continue; // gehören nicht zum Profil
       if (d.id === 'meta') info = v;
       else m[d.id] = JSON.parse(JSON.stringify(v));
     }
@@ -452,20 +456,24 @@
         ready = true;
         col = null;
         setSync(ls.set('probe', 1) ? 'local' : 'memory', { err });
+        if (V.boot === 'wait' && err !== 'unavailable') V.setBoot(own && own.onboarded ? 'app' : 'welcome'); // kein Kontostand, auf den zu warten wäre
       };
     if (!c || !c.use) return none(null);
     try {
       const [db, user] = await Promise.all([c.use('db'), c.use('user')]),
-        id = user ? await user.id() : null;
+        [id, mine] = user ? await Promise.all([user.id(), user.isOwner ? user.isOwner() : true]) : [null, false];
+      V.owner = !!mine;
       if (!db || !id) return none(null);
-      if (user.isOwner)
-        user.isOwner().then(
-          x => {
-            V.owner = !!x;
-            syncE.fire();
-          },
-          () => {},
-        );
+      if (!mine) {
+        /* Zu Gast in einer geteilten Ansicht: Ob hier etwas gespeichert werden darf, zeigt nur ein Versuch */
+        try {
+          const t = db.doc('data/users/' + id + '/probe');
+          await t.set({ at: Date.now() });
+          t.delete().catch(() => {});
+        } catch (e) {
+          return none((e && e.code) || null);
+        }
+      }
       const listen = () => {
         col = db.collection('data/users/' + id);
         const lost = setTimeout(() => {

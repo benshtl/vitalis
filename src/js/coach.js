@@ -683,10 +683,10 @@ ${V.context(st)}`;
           },
         },
       };
-    if (/strava|garmin|apple watch|uhr verbind/.test(q))
+    if (/strava|garmin|apple (watch|health)|uhr verbind|daten import/.test(q))
       return {
-        t: 'Trainings, Bestzeiten und FTP lassen sich aus Strava übernehmen, du wählst dabei selbst aus. Einheiten von Garmin, COROS oder der Apple Watch kommen mit, wenn deine Uhr sie an Strava überträgt. Schlaf, HRV und Ruhepuls trägst du im Check-in ein.',
-        go: { t: 'Strava öffnen', f: () => nav.push('strava') },
+        t: `Trainings, Schlaf, HRV, Ruhepuls und Gewicht übernimmst du als Datei aus Garmin, Strava oder Apple Health. Du siehst vorher alles und wählst selbst aus. Einen automatischen Abgleich gibt es nicht.${V.WEB ? '' : ' Mit dem Strava-Connector von Claude geht es für Trainings auch ohne Datei.'}`,
+        go: { t: 'Daten importieren', f: () => nav.push('import') },
       };
     if (/einkauf/.test(q)) {
       const L = V.shopping(st, t, 7).filter(x => x.need > 0);
@@ -914,6 +914,7 @@ ${V.context(st)}`;
   const ROUTE = {
     roster: () => nav.push('roster'),
     strava: () => nav.push('strava'),
+    import: () => nav.push('import'),
     shop: () => nav.tab('food', 'shop'),
     event: () => nav.sheet('eventForm'),
     checkin: () => nav.sheet('checkin'),
@@ -957,8 +958,8 @@ ${V.context(st)}`;
               ? 'shop'
               : /Wettkampf/.test(r.go.t)
                 ? 'event'
-                : /Strava/.test(r.go.t)
-                  ? 'strava'
+                : /importieren/.test(r.go.t)
+                  ? 'import'
                   : /Dienstplan/.test(r.go.t)
                     ? 'roster'
                     : 'checkin');

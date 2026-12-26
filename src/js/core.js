@@ -3,11 +3,11 @@
 window.V = window.V || {};
 (() => {
   const V = window.V;
-  V.VERSION = '1.4';
+  V.VERSION = '1.5';
 
   /* ---------- Zwei Fassungen ----------
      VITALIS läuft als Artifact in Claude und als eigenständige Web-App. Die Web-App setzt VITALIS_WEB vor allen anderen Skripten.
-     Ohne Claude gibt es dort weder KI-Coach noch Strava, und gespeichert wird nur auf dem Gerät. */
+     Ohne Claude gibt es dort weder KI-Coach noch den direkten Abruf aus Strava, und gespeichert wird nur auf dem Gerät. */
   V.WEB = !!window.VITALIS_WEB;
   V.CLAUDE_URL = 'https://claude.ai/artifact/Ltni7fJdCvLXEBySniFFE9';
   V.WEB_URL = 'https://benshtl.github.io/vitalis/';

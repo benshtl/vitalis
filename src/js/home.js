@@ -61,7 +61,7 @@
       bp = V.base(st, 'rhr', d),
       open = () => nav.tab('recovery', 'today');
     return html`<section class="card col g16">
-    <div class="row g16"><button type="button" class="fn" onClick=${open} aria-label="Readiness im Detail"><${ui.Gauge} v=${R.score} label=${R.label} size=${138} big=${46}/></button><div class="col g6 f1"><h2 class="h2" style=${{ fontSize: 18.5 }}>${A.t}</h2><p class="sm mu">${A.x}</p></div></div>
+    <div class="row g16"><button type="button" class="fn" onClick=${open}><${ui.Gauge} v=${R.score} label=${R.label} size=${138} big=${46}/><span class="sr">Einzelheiten zur Readiness</span></button><div class="col g6 f1"><h2 class="h2" style=${{ fontSize: 18.5 }}>${A.t}</h2><p class="sm mu">${A.x}</p></div></div>
     ${
       R.score == null
         ? html`<${Btn} k="p" icon="clip" onClick=${() => nav.sheet('checkin')}>Morgen-Check-in starten<//>`
@@ -214,7 +214,9 @@
         [st.events.length > 0, 'Wettkampf oder Ziel mit Datum', 'trophy', () => nav.sheet('eventForm')],
         [Object.keys(st.rec).length > 0, 'Erster Morgen-Check-in', 'clip', () => nav.sheet('checkin')],
         [Object.keys(st.food.days).length > 0, 'Erste Mahlzeit eintragen', 'food', () => nav.sheet('addFood', { d: D.today() })],
-        ...(sv.on ? [[!!(st.settings.strava || {}).at, 'Trainings aus Strava übernehmen', 'download', () => nav.push('strava')]] : []),
+        ...(sv.on
+          ? [[!!((st.settings.strava || {}).at || st.settings.files), 'Trainings aus Strava übernehmen', 'download', () => nav.push('strava')]]
+          : [[!!st.settings.files, 'Daten aus Garmin oder Strava importieren', 'upload', () => nav.push('import')]]),
         [st.log.length > 0, 'Erstes Training abschließen', 'train', () => nav.tab('training', 'week')],
       ],
       o = T.filter(t => !t[0]);
@@ -231,7 +233,7 @@
         R = html`<${Ready} key="r" st=${st} d=${d} min=${min}/>`,
         T = html`<${Today} key="t" st=${st} d=${d}/>`,
         top = V.sickOn(st, d) ? [T, R] : [R, T], // Krankheit zuerst
-        ins = V.InstallCard && st.mode === 'own' && html`<${V.InstallCard} later/>`; // nur in der Web-App
+        ins = html`${V.InstallCard && st.mode === 'own' && html`<${V.InstallCard} later/>`}<${V.GuestNote}/>`; // Web-App oder geteilte Ansicht
       return html`<div class="screen"><div class="in"><${ui.TabHead} t=${V.greet(st, now.getHours())} st=${st}><${IB} n="thermo" label=${V.illNow(st, d) ? 'Krankheitspause ansehen' : 'Krank melden'} f class=${V.illNow(st, d) ? 'or' : ''} onClick=${() => nav.sheet('ill')}/><${IB} n="calev" label="Kalender" f onClick=${() => nav.push('calendar', { view: 'week' })}/><//>
     <div class="two">${
       wide

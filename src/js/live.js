@@ -589,7 +589,7 @@
         V.act.deleteLog(g.id);
       }
     }}/>`}>
-    <div class="col g8"><div class="row g6"><${Pill}><${Icon} n=${V.sport(g.sport).icon} s="15"/>${V.sport(g.sport).name}<//>${g.src === 'demo' && html`<${Pill}>Demo-Daten<//>`}${g.src === 'strava' && html`<${Pill}>Aus Strava<//>`}</div><h2 class="h0">${g.title}</h2></div><div class="card"><div class="grid3" style=${{ rowGap: 18 }}>${S.map(x => html`<${ui.Stat} key=${x[0]} l=${x[0]} v=${x[1]} u=${x[2]}/>`)}</div></div>
+    <div class="col g8"><div class="row g6"><${Pill}><${Icon} n=${V.sport(g.sport).icon} s="15"/>${V.sport(g.sport).name}<//>${g.src === 'demo' && html`<${Pill}>Demo-Daten<//>`}${V.SRC[g.src] && html`<${Pill}>${V.SRC[g.src][1].replace(/^a/, 'A')}<//>`}</div><h2 class="h0">${g.title}</h2></div><div class="card"><div class="grid3" style=${{ rowGap: 18 }}>${S.map(x => html`<${ui.Stat} key=${x[0]} l=${x[0]} v=${x[1]} u=${x[2]}/>`)}</div></div>
     ${hz >= 0 && html`<p class="sm mu">Der Durchschnittspuls liegt in Zone ${5 - hz} (${V.ZN[5 - hz]}), bezogen auf ${pf.hrMax} bpm Maximalpuls${pf.est.hr ? ' (geschätzt)' : ''}.</p>`}
     ${avg && pc && g.sport !== 'race' && sim.length >= 3 && html`<${ui.ChartCard} t="Vergleich mit ähnlichen Einheiten" data=${[...sim, g].map(x => ({ l: F.dm(x.date), full: F.date(x.date), v: g.sport === 'bike' ? U.d(3600 / pcOf(x)) : pcOf(x) / (g.sport === 'swim' ? 10 : 1) }))} fmt=${g.sport === 'bike' ? x => F.n(x, 1) : F.sec} inv=${g.sport !== 'bike'} d=${g.sport === 'bike' ? 'Geschwindigkeit in ' + U.dl + '/h' : g.sport === 'swim' ? 'Zeit pro 100 m, oben ist schneller' : 'Zeit pro km, oben ist schneller'}/>`}
     ${
@@ -599,7 +599,7 @@
         return html`<button key=${e.id} type="button" class="it" onClick=${() => nav.push('exercise', { id: e.id })}><${ui.Fig} id=${e.id}/><span class="f1 col g2"><span class="md">${V.exName(e.id)}</span><span class="sm mu">${e.sets.map(s => `${s.w ? F.n(U.w(s.w), 1) + ' × ' : ''}${s.r}${V.ex(e.id).unit === 's' ? ' s' : ''}`).join(', ')}</span></span>${b && b.date === g.date && html`<${Pill} t="a">Rekord<//>`}</button>`;
       })}</div></section>`
     }
-    ${g.est && html`<${ui.Note}>Die Anstrengung ist ${g.est === 're' ? 'aus dem Relative Effort von Strava geschätzt' : 'ein Richtwert für diese Sportart'}. Über Bearbeiten trägst du deinen eigenen Wert ein.<//>`}${V.stravaLink(g) && html`<a class="sm md row g4" style=${{ minHeight: 40 }} href=${V.stravaLink(g)} target="_blank" rel="noopener noreferrer">In Strava ansehen<${Icon} n="ext" s="15"/></a>`}
+    ${g.est && html`<${ui.Note}>Die Anstrengung ist ${{ re: 'aus dem Relative Effort von Strava geschätzt', hr: 'aus deinem Durchschnittspuls geschätzt' }[g.est] || 'ein Richtwert für diese Sportart'}. Über Bearbeiten trägst du deinen eigenen Wert ein.<//>`}${V.stravaLink(g) && html`<a class="sm md row g4" style=${{ minHeight: 40 }} href=${V.stravaLink(g)} target="_blank" rel="noopener noreferrer">In Strava ansehen<${Icon} n="ext" s="15"/></a>`}
     ${g.note && html`<section class="col g8"><h3 class="h3">Notiz</h3><p class="mu" style=${{ whiteSpace: 'pre-wrap' }}>${g.note}</p></section>`}<//>`;
   };
 })();

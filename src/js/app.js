@@ -27,6 +27,7 @@
 
   const Welcome = () => {
     V.useInbox();
+    V.useSync();
     const ins = V.useInstall ? V.useInstall() : false; // nur in der Web-App: erst ablegen, dann einrichten
     const own = V.hasOwn(),
       dr = !own && V.hasDraft(),
@@ -35,8 +36,8 @@
   <div class="row g10 li" style=${{ paddingTop: 10 }}><${Mark} s="24"/><span class="h3" style=${{ letterSpacing: '.03em', color: 'var(--ink)', fontWeight: 720 }}>VITALIS</span></div>
   ${ins ? html`<div class="fn" style=${{ height: 26 }}></div>` : html`<${Dial}/>`}
   <h1 class="h0" style=${{ fontSize: 'clamp(33px,9.4vw,46px)' }}>Your body.<br/>Your goals.<br/>Your performance.</h1>
-  <p class="mu mt16" style=${{ maxWidth: '40ch' }}>Training, Ernährung und Erholung in einem Plan, der sich nach deinem Dienst richtet und nicht umgekehrt.</p>
-  ${ins && html`<div class="mt24"><${V.InstallCard} first=${!own}/></div>`}<div class="col g10 mt24"><${ui.Btn} k=${ins ? '' : 'p'} w onClick=${() => (own ? V.enterOwn() : V.beginSetup())}>${own ? 'Mein Profil öffnen' : dr ? 'Einrichtung fortsetzen' : 'Profil einrichten'}<//>${V.WEB && !own && html`<${ui.Btn} w icon="paste" onClick=${() => nav.sheet('code', { only: 1 })}>Stand aus Claude übernehmen<//>`}<${ui.Btn} w onClick=${() => V.enterDemo()}>Mit Demo-Profil erkunden<//></div>
+  <p class="mu mt16" style=${{ maxWidth: '40ch' }}>Training, Ernährung und Erholung in einem Plan, der sich nach deinem Alltag und deinem Dienst richtet, nicht umgekehrt.</p>
+  ${ins ? html`<div class="mt24"><${V.InstallCard} first=${!own}/></div>` : V.guest() && html`<div class="mt24"><${V.GuestNote}/></div>`}<div class="col g10 mt24"><${ui.Btn} k=${ins || V.guest() ? '' : 'p'} w onClick=${() => (own ? V.enterOwn() : V.beginSetup())}>${own ? 'Mein Profil öffnen' : dr ? 'Einrichtung fortsetzen' : 'Profil einrichten'}<//>${V.WEB && !own && html`<${ui.Btn} w icon="paste" onClick=${() => nav.sheet('code', { only: 1 })}>Ich habe einen Sicherungscode<//>`}<${ui.Btn} w onClick=${() => V.enterDemo()}>Mit Demo-Profil erkunden<//></div>
   ${pc && html`<div class="row top g10 mt16"><${Icon} n="calcheck" s="20" c="li"/><p class="f1 sm">Dein Dienstplan aus dem Kalender liegt schon bereit. Du prüfst ihn in der Einrichtung unter „Wie arbeitest du?“.</p></div>`}<p class="xs mu2 mt16">Die Einrichtung dauert etwa vier Minuten, vieles ist freiwillig. VITALIS ersetzt keine ärztliche Beratung.</p>${
     dr &&
     html`<button type="button" class="sm md mu mt8" style=${{ minHeight: 40, textAlign: 'left' }} onClick=${async () => {

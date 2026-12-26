@@ -1041,7 +1041,9 @@
       for (let x = D.add(d, 1); on.has(x) && streak < 9; x = D.add(x, 1)) streak++;
       const near = act.filter(s => Math.abs(D.diff(d, s.date)) === 1),
         wkS = new Set(act.filter(s => D.mon(s.date) === D.mon(d)).map(s => s.date)),
-        offDays = D.range(D.mon(d), 7).filter(x => V.day(st, x).cap <= 0).length;
+        offDays = D.range(D.mon(d), 7).filter(x => V.day(st, x).cap <= 0).length,
+        /* Zwei lange Einheiten derselben Sportart brauchen Abstand, auch über den Wochenwechsel */
+        tight = it.long ? sum(act, x => (x.long && x.sport === it.sport ? [0, 30, 30, 15][Math.abs(D.diff(d, x.date))] || 0 : 0)) : 0;
       for (const w of V.openWindows(st, d, act)) {
         if (w.kind === 'duty' && w.kinds.length && !w.kinds.includes(it.sport)) continue;
         const lim = Math.min(info.cap - used, w.kind === 'duty' ? w.max : 999, w.e - w.s);
@@ -1063,7 +1065,7 @@
             if (it.sport === 'swim' && (m < 390 || m + dur > 1290)) continue;
             const at = K && V.where(K, it.sport, it.int, m, dur, w, L2);
             if (K && (!at || (it.dev && !K[it.dev]))) continue; // Gerät, Licht oder Wasser fehlt
-            let sc = 100;
+            let sc = 100 - tight;
             const why = [],
               hard = it.int === 'hard';
             const cut = 1 - dur / full;

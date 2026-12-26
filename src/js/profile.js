@@ -152,7 +152,7 @@
         () => V.toast('Die Datei konnte nicht gelesen werden'),
       );
     };
-    return html`<${Page} t="Profil"><div class="two"><div class="col">
+    return html`<${Page} t="Profil"><${V.GuestNote}/><div class="two"><div class="col">
     <section class="card row g16"><span class="ic lime" style=${{ width: 60, height: 60, borderRadius: '50%', font: '640 21px var(--ff-d)' }}>${(
       p.full ||
       p.name ||
@@ -174,7 +174,7 @@
       <${Item} icon="food" t="Ernährung" s=${[V.DIETS[p.diet.style], ...p.diet.allergies.map(a => 'ohne ' + V.ALLERGENS[a])].join(', ')} chev onClick=${() => nav.push('edit', { sec: 'food' })}/>
       <${Item} icon="flame" t="Energie- und Makroziele" s=${p.targets && p.targets.on ? 'Eigene Zielwerte aktiv' : 'Täglich berechnet'} chev onClick=${() => nav.sheet('targets', { d: D.today() })}/></div></section>
     <section class="col g12"><${Head} t="Dienst und Kalender"/><div class="card ls"><${Item} icon="work" t="Arbeit und Dienst" s=${{ fixed: 'Feste Zeiten', shift: 'Schichtdienst', irr: 'Unregelmäßig', none: 'Ohne feste Zeiten' }[p.avail.job || (p.avail.shift ? 'shift' : 'none')]} chev onClick=${() => nav.push('edit', { sec: 'duty' })}/><${Item} icon="clip" t="Dienstplan" s="Eintragen, importieren, bestätigen" chev onClick=${() => nav.push('roster')}/><${Item} icon="tag" t="Dienstarten und Erkennung" s="Zeiten, Begriffe, Dienstsport" chev onClick=${() => nav.push('types')}/><${Item} icon="calev" t="Kalender" chev onClick=${() => nav.push('calendar', { view: 'month' })}/></div></section></div>
-    <div class="col"><section class="col g12"><${Head} t="Verbindungen"/><div class="card ls"><${Item} icon="download" t="Strava" s=${V.stravaText(st, sv)} chev onClick=${() => nav.push('strava')}/>${V.widgetText(st) && html`<${Item} icon="widget" t="iPhone-Widget" s=${V.widgetText(st)} chev onClick=${() => nav.sheet('widget')}/>`}<${Item} icon=${V.WEB ? 'spark' : 'homeadd'} t=${V.WEB ? 'VITALIS in Claude' : 'VITALIS als eigene App'} s=${V.WEB ? 'Mit KI-Coach, Strava und Widget' : 'Web-App für den Home-Bildschirm, auch offline'} chev onClick=${() => nav.sheet('versions')}/></div></section>${V.InstallCard && html`<${V.InstallCard}/>`}<section class="col g12"><${Head} t="Darstellung"/><div class="card col g16"><${Look} s=${s} set=${set}/>
+    <div class="col"><section class="col g12"><${Head} t="Verbindungen"/><div class="card ls"><${Item} icon="upload" t="Daten importieren" s=${V.importText(st)} chev onClick=${() => nav.push('import')}/>${!V.WEB && html`<${Item} icon="download" t="Strava" s=${V.stravaText(st, sv)} chev onClick=${() => nav.push('strava')}/>`}${V.widgetText(st) && html`<${Item} icon="widget" t="iPhone-Widget" s=${V.widgetText(st)} chev onClick=${() => nav.sheet('widget')}/>`}${(!V.WEB || V.linked()) && html`<${Item} icon=${V.WEB ? 'spark' : 'homeadd'} t=${V.WEB ? 'VITALIS in Claude' : 'VITALIS als eigene App'} s=${V.WEB ? 'Mit KI-Coach, Strava und Widget' : 'Web-App für den Home-Bildschirm, auch offline'} chev onClick=${() => nav.sheet('versions')}/>`}<${V.ShareItem}/></div></section>${V.InstallCard && html`<${V.InstallCard}/>`}<section class="col g12"><${Head} t="Darstellung"/><div class="card col g16"><${Look} s=${s} set=${set}/>
       <${Chips} l="Kennzahlen" sm v=${s.detail} on=${v => set('detail', v)} o=${[
         ['auto', 'Nach Erfahrung'],
         ['simple', 'Wesentliches'],
@@ -242,10 +242,10 @@
             if (v && V.ai.state.off) V.ai.state.off = null;
             set('ai', v);
           }}/>`
-        : html`<p class="sm mu">${V.WEB ? 'Hier antwortet der Coach nach festen Regeln und deinen Daten. KI-Antworten gibt es in VITALIS in Claude.' : ai.ready ? 'Claude ist in dieser Ansicht nicht erreichbar. Der Coach antwortet regelbasiert.' : 'Die Verbindung zu Claude wird geprüft.'}</p>`
+        : html`<p class="sm mu">${V.WEB ? `Hier antwortet der Coach nach festen Regeln und deinen Daten, ohne KI.${V.linked() ? ' KI-Antworten gibt es in VITALIS in Claude.' : ''}` : ai.ready ? 'Claude ist in dieser Ansicht nicht erreichbar. Der Coach antwortet regelbasiert.' : 'Die Verbindung zu Claude wird geprüft.'}</p>`
     }${!V.WEB && html`<${ui.Select} l="Sprache der Coach-Antworten" v=${s.lang} on=${v => set('lang', v)} o=${Object.entries(V.LANG)} hi="Gilt für Antworten von Claude. Die Oberfläche gibt es zurzeit nur auf Deutsch."/>`}<button type="button" class="sm md li" style=${{ minHeight: 36 }} onClick=${() => nav.sheet('coachInfo')}>Welche Daten kennt der Coach?</button></div></section>
     <section class="col g12"><${Head} t="Daten"/><div class="card ls"><${Item} icon=${ic} tone=${tn} t=${demo ? 'Speicherort' : 'Sicherung'} s=${tx}/>
-      <${Item} icon="swap" t="Sicherungscode" s=${V.WEB ? 'Stand mit VITALIS in Claude abgleichen' : 'Stand mit der Web-App abgleichen'} chev onClick=${() => nav.sheet('code')}/>
+      <${Item} icon="swap" t="Sicherungscode" s=${!V.WEB ? 'Stand mit der Web-App abgleichen' : V.linked() ? 'Stand mit VITALIS in Claude abgleichen' : 'Stand auf ein anderes Gerät mitnehmen'} chev onClick=${() => nav.sheet('code')}/>
       <${Item} icon="download" t="Sicherung als Datei" s="Alle Daten im JSON-Format" chev onClick=${() => V.saveFile(`vitalis-${demo ? 'demo' : 'sicherung'}-${D.today()}.json`, V.exportData(), 'Sicherung')}/>
       <label class="it" style=${{ cursor: 'pointer' }}><span class="ic"><${Icon} n="upload" s="21"/></span><span class="f1 col g2"><span class="md">Sicherung einspielen</span><span class="sm mu">Ersetzt das eigene Profil</span></span><${Icon} n="right" s="18" c="mu2"/><input type="file" accept=".json,application/json" class="sr" onChange=${imp}/></label>
       ${!demo && html`<${Item} icon="refresh" t="Einrichtung erneut durchgehen" s="Mit deinen aktuellen Angaben vorausgefüllt" chev onClick=${() => nav.set({ onb: { mode: 'edit' }, stack: [], sheets: [] })}/>`}
@@ -273,7 +273,7 @@
                 V.deleteOwn();
             }}/>`
       }</div></section>
-    <section class="col g12"><${Head} t="Über VITALIS"/><div class="card ls"><${Item} icon="book" t="Berechnungsgrundlagen" s="Formeln, Quellen und Grenzen" chev onClick=${() => nav.push('about')}/></div>${!V.WEB && html`<div class="row wrap g8"><claude-share></claude-share><claude-comment></claude-comment></div>`}<p class="xs mu2">Version ${V.VERSION}. Wer den Link zu VITALIS erhält, sieht die App, aber nie deine Daten. VITALIS ersetzt keine ärztliche Beratung.</p></section></div></div><//>`;
+    <section class="col g12"><${Head} t="Über VITALIS"/><div class="card ls"><${Item} icon="book" t="Berechnungsgrundlagen" s="Formeln, Quellen und Grenzen" chev onClick=${() => nav.push('about')}/></div>${!V.WEB && html`<div class="row wrap g8"><claude-share></claude-share><claude-comment></claude-comment></div>`}<p class="xs mu2">Version ${V.VERSION}. Wer den Link zu VITALIS bekommt, sieht die App, aber nie deine Daten. VITALIS ersetzt keine ärztliche Beratung.</p></section></div></div><//>`;
   };
   V.sheets.icsOut = ({ close }) => {
     const st = V.st,
@@ -550,6 +550,15 @@
       ],
     ],
     [
+      'Import aus Garmin, Strava und Apple Health',
+      'Gelesen wird auf deinem Gerät, übernommen werden Dauer, Strecke, Höhenmeter, Puls, Leistung und Energie, wie sie in der Datei stehen. Fehlt deine Angabe zur Anstrengung, schätzt VITALIS sie: aus dem Relative Effort von Strava, sonst aus dem Durchschnittspuls im Verhältnis zum Maximalpuls (57\u00a0% gelten als 2, 77\u00a0% als 5, 95\u00a0% als 8 bis 9 von 10), sonst als Richtwert der Sportart. Die Pulsgrenzen folgen dem ACSM, die Übersetzung in 1 bis 10 ist eine eigene Festlegung. Geschätztes ist in jedem Training gekennzeichnet. Gleiches Training aus zwei Quellen erkennt VITALIS an Sportart, Beginn und Dauer. HRV aus Apple Health bleibt außen vor, weil sie anders gemessen wird als bei Garmin.',
+      [
+        ['ACSM, Intensitätsstufen 2011', 'https://pubmed.ncbi.nlm.nih.gov/21694556/'],
+        ['Garmin, Daten exportieren', 'https://support.garmin.com/de-DE/?faq=W1TvTPW8JZ6LfJSfK512Q8'],
+        ['Strava, Daten exportieren', 'https://support.strava.com/de/articles/15401919-wie-exportiere-ich-meine-strava-daten'],
+      ],
+    ],
+    [
       'Schichtdienst',
       'Schlaffenster folgen Dienstbeginn, Dienstende und Arbeitsweg. Nach Nachtdiensten plant VITALIS Schlaf und nichts Intensives, vor dem ersten Nachtdienst einen Vorschlaf.',
       [['DGUV Information 206-027', 'https://publikationen.dguv.de/widgets/pdf/download/article/3551']],
@@ -582,5 +591,5 @@
   ];
   V.views.about =
     () => html`<${Page} t="Berechnungsgrundlagen" narrow><p class="mu">So rechnet VITALIS. Alle Werte sind Schätzungen für gesunde Erwachsene und keine Diagnosen.</p>${SRC.map(s => html`<section key=${s[0]} class="card col g10"><h2 class="h3">${s[0]}</h2><p class="sm">${typeof s[1] === 'function' ? s[1]() : s[1]}</p><div class="row wrap g8">${s[2].map(l => html`<a key=${l[1]} class="sm md row g4" href=${l[1]} target="_blank" rel="noopener noreferrer">${l[0]}<${Icon} n="ext" s="15"/></a>`)}</div></section>`)}
-  <section class="card col g10"><h2 class="h3">Was hier nicht möglich ist</h2><ul class="col g8 sm">${[V.WEB ? 'Keine direkte Verbindung zu Garmin, Apple Health, WHOOP, Strava oder anderen Diensten. Trainings, Schlaf, HRV und Ruhepuls trägst du selbst ein, Strava gibt es in VITALIS in Claude.' : 'Keine direkte Verbindung zu Garmin, Apple Health, WHOOP oder anderen Uhren. Trainings kommen über Strava, Schlaf, HRV und Ruhepuls trägst du selbst ein.', `Kein laufender Abgleich mit Google-, Apple- oder Dienst-Kalendern. „Dienstplan aktualisieren“ im Training öffnet einen Claude-Chat, Claude liest dort deinen Handy-Kalender aus und du bestätigst das Ergebnis${V.WEB ? ', nachdem du die Antwort hier eingefügt hast' : ''}. Dazu gibt es Import und Export von Dateien.`, V.WEB ? 'Kein automatischer Abgleich mit VITALIS in Claude. Den Stand überträgst du mit dem Sicherungscode.' : 'Das iPhone-Widget ist nicht live. Claude überträgt den Plan über eine geplante Aufgabe in der Nacht oder auf Wunsch im Chat.', 'Keine Push-Nachrichten. Hinweise erscheinen in der App, Erinnerungen über die exportierte Kalenderdatei.', 'Der Barcode-Scan kennt nur Produkte, die du einmal selbst angelegt hast. Eine Produktdatenbank ist nicht angebunden.', 'Übungen zeigen animierte Zeichnungen statt Videos.'].map(x => html`<li key=${x} class="row top g8"><${Icon} n="x" s="17" c="mu2"/><span class="f1">${x}</span></li>`)}</ul></section><//>`;
+  <section class="card col g10"><h2 class="h3">Was hier nicht möglich ist</h2><ul class="col g8 sm">${[V.WEB ? 'Kein automatischer Abgleich mit Garmin, Strava, Apple Health oder anderen Diensten. Du importierst ihre Dateien oder trägst selbst ein.' : 'Kein automatischer Abgleich mit Garmin, Apple Health oder anderen Uhren. Du importierst ihre Dateien, trägst selbst ein oder rufst Trainings über Strava ab.', `Kein laufender Abgleich mit Google-, Apple- oder Dienst-Kalendern. „Dienstplan aktualisieren“ im Training öffnet einen Claude-Chat, Claude liest dort deinen Handy-Kalender aus und du bestätigst das Ergebnis${V.WEB ? ', nachdem du die Antwort hier eingefügt hast' : ''}. Dazu gibt es Import und Export von Dateien.`, V.WEB ? 'Kein automatischer Abgleich zwischen deinen Geräten. Den Stand überträgst du mit dem Sicherungscode.' : 'Das iPhone-Widget ist nicht live. Claude überträgt den Plan über eine geplante Aufgabe in der Nacht oder auf Wunsch im Chat.', 'Keine Push-Nachrichten. Hinweise erscheinen in der App, Erinnerungen über die exportierte Kalenderdatei.', 'Der Barcode-Scan kennt nur Produkte, die du einmal selbst angelegt hast. Eine Produktdatenbank ist nicht angebunden.', 'Übungen zeigen animierte Zeichnungen statt Videos.'].map(x => html`<li key=${x} class="row top g8"><${Icon} n="x" s="17" c="mu2"/><span class="f1">${x}</span></li>`)}</ul></section><//>`;
 })();

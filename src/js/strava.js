@@ -91,122 +91,28 @@
     return ['Strava antwortet gerade nicht', 'Versuch es in ein paar Minuten noch einmal.'];
   };
 
-  /* ---------- Umrechnen ---------- */
-  const KIND = {
-    Run: 'run',
-    TrailRun: 'run',
-    VirtualRun: 'run',
-    Ride: 'bike',
-    VirtualRide: 'bike',
-    MountainBikeRide: 'bike',
-    GravelRide: 'bike',
-    EBikeRide: 'bike',
-    EMountainBikeRide: 'bike',
-    Handcycle: 'bike',
-    Velomobile: 'bike',
-    Swim: 'swim',
-    WeightTraining: 'strength',
-    Crossfit: 'hiit',
-    HighIntensityIntervalTraining: 'hiit',
-    Yoga: 'mobility',
-    Pilates: 'mobility',
-    Soccer: 'team',
-    Basketball: 'team',
-    Volleyball: 'team',
-    Tennis: 'team',
-    Badminton: 'team',
-    Padel: 'team',
-    Pickleball: 'team',
-    Squash: 'team',
-    TableTennis: 'team',
-    Racquetball: 'team',
-    Cricket: 'team',
-  };
-  /* Relative Effort je Stunde → Anstrengung 1–10. Grobe Schätzung, überall als solche gekennzeichnet. */
-  const RE = [
-      [0, 2],
-      [25, 3],
-      [50, 4],
-      [75, 5],
-      [100, 6],
-      [135, 7],
-      [175, 8],
-      [220, 9],
-    ],
-    STD = { strength: 6, hiit: 8, mobility: 2, team: 7, run: 4, bike: 4, swim: 4, other: 3 };
-  V.rpeFromEffort = h => {
-    const i = RE.findIndex(x => x[0] > h);
-    if (i < 0) return 9;
-    const [a, b] = [RE[i - 1], RE[i]];
-    return Math.round(a[1] + ((h - a[0]) / (b[0] - a[0])) * (b[1] - a[1]));
-  };
-  const num = x => (typeof x === 'number' && isFinite(x) && x > 0 ? x : null),
-    archOf = (sp, dur, rpe) =>
-      ({
-        run: dur >= 75 ? 'run_long' : rpe >= 7 ? 'run_tempo' : 'run_easy',
-        bike: dur >= 90 ? 'bike_long' : rpe >= 6 ? 'bike_sweet' : 'bike_easy',
-        swim: rpe >= 7 ? 'swim_css' : dur >= 45 ? 'swim_end' : 'swim_tech',
-        strength: 'str_full',
-        hiit: 'hiit',
-        mobility: 'mob',
-        team: 'team',
-      })[sp] || 'cardio';
+  /* ---------- Umrechnen: gemeinsam mit den Dateien, siehe engine-file.js ---------- */
+  const num = x => (typeof x === 'number' && isFinite(x) && x > 0 ? x : null);
   /** Strava-Aktivität → Eintrag für den Trainingsverlauf */
   const toLog = a => {
     const s = (a && a.summary) || {},
-      m = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)/.exec((a && a.start_local) || ''),
-      sec = num(s.moving_time) || num(s.elapsed_time),
-      dur = Math.round((sec || 0) / 60);
-    if (!a || !a.id || !m || !D.valid(m[1]) || dur < 1 || dur > 1440) return null;
-    const sport = KIND[a.sport_type] || 'other',
-      re = num(s.relative_effort),
-      endur = ['run', 'bike', 'swim', 'other', 'team', 'hiit'].includes(sport);
-    let rpe = re && endur ? V.rpeFromEffort(re / (sec / 3600)) : STD[sport];
-    if (sport === 'hiit') rpe = Math.max(6, rpe);
-    return {
+      m = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)/.exec((a && a.start_local) || '');
+    if (!a || !a.id || !m) return null;
+    return V.fileLog({
+      src: 'strava',
       ext: 'strava:' + String(a.id).replace(/\D/g, ''),
       date: m[1],
       start: m[2],
-      sport,
-      title:
-        String(a.name || '')
-          .replace(/\s+/g, ' ')
-          .trim()
-          .slice(0, 60) || V.sport(sport).long,
-      dur,
-      dist: num(s.distance) && ['run', 'bike', 'swim', 'other'].includes(sport) ? V.round(s.distance / 1000, 0.01) : undefined,
-      elev: num(s.elevation_gain) && sport !== 'swim' ? Math.round(s.elevation_gain) || undefined : undefined,
-      kcal: num(s.total_calories) ? Math.round(s.total_calories) : undefined,
-      rpe,
-      est: re && endur ? 're' : 'std',
-      arch: archOf(sport, dur, rpe),
-    };
+      kind: a.sport_type,
+      title: a.name,
+      sec: num(s.moving_time) || num(s.elapsed_time),
+      dist: s.distance,
+      elev: s.elevation_gain,
+      kcal: s.total_calories,
+      re: s.relative_effort,
+    });
   };
-  /** Vorschau: neu, schon übernommen, ähnlich eingetragen oder passend zu einer geplanten Einheit */
-  V.stravaCands = (st, acts) => {
-    const used = new Set(),
-      out = [];
-    for (const a of acts || []) {
-      const c = toLog(a);
-      if (!c || out.some(x => x.ext === c.ext)) continue;
-      const same = st.log.some(l => l.ext === c.ext),
-        like = !same && st.log.find(l => !l.ext && l.date === c.date && l.sport === c.sport && Math.abs(l.dur - c.dur) <= Math.max(10, c.dur * 0.25));
-      c.state = same ? 'done' : like ? 'like' : 'new';
-      if (like) c.like = like.title;
-      if (c.state === 'new') {
-        const s = st.plan.sessions
-          .filter(x => x.date === c.date && x.sport === c.sport && x.status !== 'done' && x.arch !== 'race' && !used.has(x.id))
-          .sort(V.by(x => Math.abs(x.dur - c.dur)))[0];
-        if (s) {
-          used.add(s.id);
-          c.sid = s.id;
-          c.plan = s.title;
-        }
-      }
-      out.push(c);
-    }
-    return out.sort(V.by(c => c.date + c.start, -1));
-  };
+  V.stravaCands = (st, acts) => V.cands(st, (acts || []).map(toLog));
   const fetchList = async (from, on, signal, max = 6) => {
     let L = [],
       cur = null;
@@ -244,6 +150,9 @@
           if (pe && pe >= 1 && pe <= 10) {
             c.rpe = Math.round(pe);
             c.est = undefined;
+          } else if (c.est === 'std' && c.hr) {
+            c.rpe = Math.max(c.sport === 'hiit' ? 6 : 1, V.rpeFromHr(c.hr, V.perf(V.st.profile).hrMax));
+            c.est = 'hr';
           }
           on(++done, q.length);
         } catch {
@@ -256,41 +165,15 @@
   };
 
   /* ---------- Übernehmen ---------- */
-  V.act.importLogs = (L, seen) => {
-    const kg = V.weightAt(V.st);
-    return V.mut(
-      ['log', 'plan', 'settings'],
-      n => {
-        for (const c of L) {
-          const q = c.sid && n.plan.sessions.find(s => s.id === c.sid && s.status !== 'done'),
-            g = {
-              id: V.uid('l'),
-              sessionId: q ? q.id : null,
-              date: c.date,
-              start: c.start,
-              sport: c.sport,
-              arch: q ? q.arch : c.arch,
-              title: q ? q.title : c.title,
-              dur: c.dur,
-              rpe: c.rpe,
-              load: V.loadOf(c.dur, c.rpe),
-              kcal: c.kcal ?? V.kcalOf(c.sport, c.dur, c.rpe, kg, { km: c.dist, watts: c.watts }),
-              src: 'strava',
-              ext: c.ext,
-            };
-          for (const k of ['dist', 'hr', 'watts', 'elev', 'est']) if (c[k] != null) g[k] = c[k];
-          n.log.push(g);
-          if (q) {
-            q.status = 'done';
-            q.logId = g.id;
-          }
-        }
-        n.log.sort(V.by(x => x.date + (x.start || '')));
-        n.settings.strava = { ...(n.settings.strava || {}), at: Date.now(), ...(seen ? { seen } : {}) };
+  V.act.importLogs = (L, seen) =>
+    V.act.importData({
+      logs: L,
+      pref: s => {
+        s.strava = { ...(s.strava || {}), at: Date.now(), ...(seen ? { seen } : {}) };
       },
-      { label: 'Strava-Import', toast: `${L.length} ${L.length === 1 ? 'Einheit' : 'Einheiten'} aus Strava übernommen` },
-    );
-  };
+      label: 'Strava-Import',
+      toast: `${L.length} ${L.length === 1 ? 'Einheit' : 'Einheiten'} aus Strava übernommen`,
+    });
   const setPref = x =>
     V.mut(
       ['settings'],
@@ -423,7 +306,7 @@
     ${
       ph === 'done' &&
       html`<div class="card lime col g8"><p class="h2">${res.n} ${res.n === 1 ? 'Einheit' : 'Einheiten'} im Verlauf</p><p class="mu md">${res.by.map(x => `${x[1]} × ${x[0]}`).join(', ')}</p></div><div class="ls">
-      <${Item} icon="chart" t="Belastung, Rekorde und Statistik sind aktualisiert"/>${res.plan > 0 && html`<${Item} icon="calcheck" t=${`${res.plan} geplante ${res.plan === 1 ? 'Einheit ist' : 'Einheiten sind'} jetzt erledigt`}/>`}${res.det > 0 && html`<${Item} icon="hbeat" t=${`Herzfrequenz bei ${res.hr} von ${res.det} Einheiten geladen`} s=${res.hr < res.det ? 'Die übrigen sind ohne Herzfrequenz gespeichert.' : ''}/>`}${res.est > 0 && html`<${Item} icon="info" t=${`Anstrengung bei ${res.est} ${res.est === 1 ? 'Einheit' : 'Einheiten'} geschätzt`} s="Bei Ausdauer aus dem Relative Effort, sonst als Richtwert der Sportart. Du kannst sie in jeder Einheit ändern."/>`}${
+      <${Item} icon="chart" t="Belastung, Rekorde und Statistik sind aktualisiert"/>${res.plan > 0 && html`<${Item} icon="calcheck" t=${`${res.plan} geplante ${res.plan === 1 ? 'Einheit ist' : 'Einheiten sind'} jetzt erledigt`}/>`}${res.det > 0 && html`<${Item} icon="hbeat" t=${`Herzfrequenz bei ${res.hr} von ${res.det} Einheiten geladen`} s=${res.hr < res.det ? 'Die übrigen sind ohne Herzfrequenz gespeichert.' : ''}/>`}${res.est > 0 && html`<${Item} icon="info" t=${`Anstrengung bei ${res.est} ${res.est === 1 ? 'Einheit' : 'Einheiten'} geschätzt`} s="Aus Relative Effort oder Puls, sonst als Richtwert der Sportart. Du kannst sie in jeder Einheit ändern."/>`}${
         st.onboarded &&
         st.plan.baseHours == null &&
         st.plan.sessions.some(s => s.src === 'auto' && s.status === 'planned') &&
@@ -434,15 +317,12 @@
       }</div>`
     }<//>`;
   };
-  const Cand = ({ c, on, set }) =>
-    html`<div class="it" style=${{ alignItems: 'flex-start', cursor: c.state === 'done' ? 'default' : 'pointer', opacity: c.state === 'done' ? 0.62 : 1 }} onClick=${c.state === 'done' ? undefined : set}><span class=${V.cx('ic', ui.sportTone(c.sport))}><${Icon} n=${V.sport(c.sport).icon} s="21"/></span><span class="f1 col g2"><span class="md">${c.title}</span><span class="sm mu">${F.wdm(c.date)}, ${F.dur(c.dur)}${c.dist ? ', ' + (c.sport === 'swim' ? F.n(c.dist * 1000) + V.NB + 'm' : U.km(c.dist)) : ''}</span>${c.plan && html`<span class="sm li">Erledigt „${c.plan}“ im Plan</span>`}${c.like && html`<span class="sm or">Ähnlich schon eingetragen: „${c.like}“</span>`}${c.state === 'done' && html`<span class="sm mu2">Schon übernommen</span>`}</span>${c.state !== 'done' && html`<${ui.Check} v=${on} on=${set} label=${`${c.title} vom ${F.dm(c.date)} übernehmen`}/>`}</div>`;
+  const Cand = (V.CandRow = ({ c, on, set }) =>
+    html`<div class="it" style=${{ alignItems: 'flex-start', cursor: c.state === 'done' ? 'default' : 'pointer', opacity: c.state === 'done' ? 0.62 : 1 }} onClick=${c.state === 'done' ? undefined : set}><span class=${V.cx('ic', ui.sportTone(c.sport))}><${Icon} n=${V.sport(c.sport).icon} s="21"/></span><span class="f1 col g2"><span class="md hy">${c.title}</span><span class="sm mu">${F.wdm(c.date)}, ${F.dur(c.dur)}${c.dist ? ', ' + (c.sport === 'swim' ? F.n(c.dist * 1000) + V.NB + 'm' : U.km(c.dist)) : ''}</span>${c.plan && html`<span class="sm li">Erledigt „${c.plan}“ im Plan</span>`}${c.like && html`<span class="sm or">Ähnlich schon eingetragen: „${c.like}“</span>`}${c.state === 'done' && html`<span class="sm mu2">Schon übernommen${c.has && c.has !== c.src && V.SRC[c.has] ? ' ' + V.SRC[c.has][1] : ''}</span>`}</span>${c.state !== 'done' && html`<${ui.Check} v=${on} on=${set} label=${`${c.title} vom ${F.dm(c.date)} übernehmen`}/>`}</div>`);
 
-  /* ---------- Bestzeiten und FTP ---------- */
-  const med = a => {
-    const s = a.slice().sort((x, y) => x - y);
-    return s.length ? s[Math.floor(s.length / 2)] : null;
-  };
+  /* ---------- Leistungswerte: Bestzeiten, FTP, Umfang ---------- */
   const LIM = {
+    hrMax: [120, 225],
     pb5: [720, 4200],
     pb10: [1500, 9000],
     pbHM: [3400, 18000],
@@ -453,7 +333,16 @@
     speed: [8, 60],
     dist: [100, 20000],
   };
-  /** Vorschläge für die Leistungsangaben im Profil, mit Herkunft */
+  const NAME = {
+    hrMax: 'Maximale Herzfrequenz',
+    pb5: 'Bestzeit 5 km',
+    pb10: 'Bestzeit 10 km',
+    pbHM: 'Bestzeit Halbmarathon',
+    pbM: 'Bestzeit Marathon',
+    ftp: 'FTP',
+  };
+  /** Vorschläge für die Leistungsangaben im Profil: { g: Gruppe, k: Feld, t, v: Wert, s: Herkunft, est: geschätzt } */
+  V.bests = L => L.filter(x => x.v != null && x.v >= LIM[x.k][0] && x.v <= LIM[x.k][1]).map(x => ({ ...x, t: x.t || NAME[x.k] }));
   const loadBest = async signal => {
     const e = await call(
         'get_athlete_best_efforts',
@@ -465,83 +354,61 @@
         fetchList(D.add(D.today(), -56), null, signal, 2).catch(() => null),
       ]),
       P = [];
-    const put = (g, k, t, v, txt, s) => {
-      if (v != null && v >= LIM[k][0] && v <= LIM[k][1]) P.push({ g, k, t, v, txt, s });
-    };
-    for (const [ty, k, t] of [
-      ['Fastest5k', 'pb5', 'Bestzeit 5 km'],
-      ['Fastest10k', 'pb10', 'Bestzeit 10 km'],
-      ['FastestHalfMarathon', 'pbHM', 'Bestzeit Halbmarathon'],
-      ['FastestMarathon', 'pbM', 'Bestzeit Marathon'],
+    for (const [ty, k] of [
+      ['Fastest5k', 'pb5'],
+      ['Fastest10k', 'pb10'],
+      ['FastestHalfMarathon', 'pbHM'],
+      ['FastestMarathon', 'pbM'],
     ]) {
       const x = (e.efforts || []).filter(q => q.best_effort_type === ty && q.unit === 'seconds' && num(q.value)).sort(V.by(q => q.value))[0];
-      if (x) put('run', k, t, Math.round(x.value), x.value >= 3600 ? F.hsec(x.value) : F.sec(x.value), D.valid(x.date) ? 'am ' + F.date(x.date) : '');
+      if (x) P.push({ g: 'run', k, v: Math.round(x.value), s: D.valid(x.date) ? 'am ' + F.date(x.date) : '' });
     }
     if (z && num(z.ftp))
-      put(
-        'bike',
-        'ftp',
-        'FTP',
-        Math.round(z.ftp),
-        `${Math.round(z.ftp)}${V.NB}W`,
-        z.ftp_is_estimated ? 'von Strava geschätzt' : 'in Strava hinterlegt',
-      );
-    const X = l ? l.L.map(toLog).filter(Boolean) : [],
-      R = X.filter(c => c.sport === 'run' && c.dist >= 2),
-      B = X.filter(c => c.sport === 'bike' && c.dist >= 5),
-      W = X.filter(c => c.sport === 'swim' && c.dist),
-      easy = R.filter(c => c.rpe <= 6);
-    if (R.length >= 3) {
-      const km = V.round(V.sum(R, c => c.dist) / 8, 1);
-      put('run', 'km', 'Laufumfang pro Woche', km, U.km(km, 0), 'Schnitt der letzten 8 Wochen');
-    }
-    if (easy.length >= 3) {
-      const pc = Math.round(med(easy.map(c => (c.dur * 60) / c.dist)));
-      put('run', 'pace', 'Lockeres Lauftempo', pc, U.pace(pc), 'Mitte deiner ruhigen Läufe, 8 Wochen');
-    }
-    if (B.length >= 3) {
-      const v = V.round(med(B.map(c => c.dist / (c.dur / 60))), 0.5);
-      put('bike', 'speed', 'Übliches Radtempo', v, `${F.n(U.d(v), 1)}${V.NB}${U.dl}/h`, 'Mitte der letzten 8 Wochen');
-    }
-    if (W.length >= 3) {
-      const m = V.round(med(W.map(c => c.dist * 1000)), 50);
-      put('swim', 'dist', 'Übliche Schwimmstrecke', m, `${F.n(m)}${V.NB}m`, 'Mitte der letzten 8 Wochen');
-    }
-    return P;
+      P.push({
+        g: 'bike',
+        k: 'ftp',
+        v: Math.round(z.ftp),
+        s: z.ftp_is_estimated ? 'von Strava geschätzt' : 'in Strava hinterlegt',
+        est: !!z.ftp_is_estimated,
+      });
+    return V.bests([...P, ...V.usual(l ? l.L.map(toLog) : [])]);
   };
   const show = (k, v) =>
     v == null
       ? null
       : k === 'ftp'
         ? `${v}${V.NB}W`
-        : k === 'km'
-          ? U.km(v, 0)
-          : k === 'pace'
-            ? U.pace(v)
-            : k === 'speed'
-              ? `${F.n(U.d(v), 1)}${V.NB}${U.dl}/h`
-              : k === 'dist'
-                ? `${F.n(v)}${V.NB}m`
-                : v >= 3600
-                  ? F.hsec(v)
-                  : F.sec(v);
-  V.sheets.stravaBest = ({ p, close }) => {
+        : k === 'hrMax'
+          ? `${v}${V.NB}bpm`
+          : k === 'km'
+            ? U.km(v, 0)
+            : k === 'pace'
+              ? U.pace(v)
+              : k === 'speed'
+                ? `${F.n(U.d(v), 1)}${V.NB}${U.dl}/h`
+                : k === 'dist'
+                  ? `${F.n(v)}${V.NB}m`
+                  : v >= 3600
+                    ? F.hsec(v)
+                    : F.sec(v);
+  /* p.list: fertige Vorschläge aus einem Import, sonst wird Strava abgefragt. p.apply und p.cur: Entwurf aus der Einrichtung */
+  const Best = ({ p, close, t, load }) => {
     const [ph, setPh] = useState('load'),
       [er, setEr] = useState(null),
       [P, setP] = useState([]),
       [off, setOff] = useState([]),
       ctl = useRef(null),
       cur = (p.cur || (() => V.st.profile.perf))();
-    const load = async () => {
+    const run = async () => {
       if (ctl.current) ctl.current.abort();
       const c = (ctl.current = new AbortController());
       setPh('load');
       try {
-        const X = (await loadBest(c.signal)).map(x => ({ ...x, old: (cur[x.g] || {})[x.k] ?? null }));
+        const X = (await load(c.signal)).map(x => ({ ...x, old: (x.g ? cur[x.g] || {} : cur)[x.k] ?? null }));
         if (c.signal.aborted) return;
         setP(X);
         // Geschätztes und langsamere Bestzeiten nicht vorauswählen
-        setOff(X.filter(x => x.old != null && (/geschätzt/.test(x.s) || (/^pb/.test(x.k) && x.old <= x.v))).map(x => x.k));
+        setOff(X.filter(x => (x.old != null || x.k === 'hrMax') && (x.est || (/^pb/.test(x.k) && x.old <= x.v))).map(x => x.k));
         setPh('list');
       } catch (e) {
         if (c.signal.aborted) return;
@@ -550,7 +417,7 @@
       }
     };
     useEffect(() => {
-      load();
+      run();
       return () => ctl.current && ctl.current.abort();
     }, []);
     const N = P.filter(x => x.old !== x.v),
@@ -562,58 +429,59 @@
         ['profile'],
         n => {
           const q = n.profile.perf;
-          for (const x of sel) q[x.g] = { ...(q[x.g] || {}), [x.k]: x.v };
+          for (const x of sel)
+            if (x.g) q[x.g] = { ...(q[x.g] || {}), [x.k]: x.v };
+            else q[x.k] = x.v;
           const f = sel.find(x => x.k === 'ftp');
           if (f) q.hist = [...(q.hist || []), { k: 'ftp', date: D.today(), v: f.v }];
         },
         { toast: `${sel.length} ${sel.length === 1 ? 'Wert' : 'Werte'} übernommen` },
       );
     };
-    return html`<${Sheet} t="Leistungswerte aus Strava" close=${close} foot=${ph === 'list' && N.length > 0 && html`<${Btn} k="p" disabled=${!sel.length} onClick=${save}>${sel.length ? `${sel.length} ${sel.length === 1 ? 'Wert' : 'Werte'} übernehmen` : 'Nichts ausgewählt'}<//>`}>
-    ${ph === 'load' && html`<${Wait} t="Strava wird abgefragt"/>`}${ph === 'err' && html`<div class="card in"><${Fail} e=${er} again=${load}/></div>`}
+    return html`<${Sheet} t=${t} close=${close} foot=${ph === 'list' && N.length > 0 && html`<${Btn} k="p" disabled=${!sel.length} onClick=${save}>${sel.length ? `${sel.length} ${sel.length === 1 ? 'Wert' : 'Werte'} übernehmen` : 'Nichts ausgewählt'}<//>`}>
+    ${ph === 'load' && html`<${Wait} t="Strava wird abgefragt"/>`}${ph === 'err' && html`<div class="card in"><${Fail} e=${er} again=${run}/></div>`}
     ${
       ph === 'list' &&
       (!P.length
         ? html`<${Empty} icon="timer" t="Keine Werte gefunden" x="In Strava liegen noch keine Bestzeiten für 5 km, 10 km, Halbmarathon oder Marathon."/>`
         : !N.length
-          ? html`<${Empty} icon="ccheck" t="Alles stimmt schon überein" x="Deine Leistungswerte im Profil entsprechen denen aus Strava."/>`
+          ? html`<${Empty} icon="ccheck" t="Alles stimmt schon überein" x="Deine Leistungswerte im Profil passen zu den gefundenen."/>`
           : html`<p class="mu">Daraus berechnet VITALIS deine Zielbereiche und Prognosen.</p><div class="ls">${N.map(x => {
               const on = !off.includes(x.k),
                 set = () => setOff(on ? [...off, x.k] : off.filter(k => k !== x.k));
-              return html`<div key=${x.k} class="it" style=${{ cursor: 'pointer' }} onClick=${set}><span class="f1 col g2"><span class="md">${x.t}</span><span class="sm mu">${[x.s, x.old != null && `bisher ${show(x.k, x.old)}`].filter(Boolean).join(', ')}</span></span><span class="num n4 fn">${x.txt}</span><${ui.Check} v=${on} on=${set} label=${x.t + ' übernehmen'}/></div>`;
+              return html`<div key=${x.k} class="it" style=${{ cursor: 'pointer' }} onClick=${set}><span class="f1 col g2"><span class="md">${x.t}</span><span class="sm mu">${[x.s, x.old != null && `bisher ${show(x.k, x.old)}`].filter(Boolean).join(', ')}</span></span><span class="num n4 fn">${show(x.k, x.v)}</span><${ui.Check} v=${on} on=${set} label=${x.t + ' übernehmen'}/></div>`;
             })}</div>`)
     }<//>`;
   };
+  V.sheets.stravaBest = ({ p, close }) => html`<${Best} p=${p} close=${close} t="Leistungswerte aus Strava" load=${loadBest}/>`;
+  V.sheets.best = ({ p, close }) => html`<${Best} p=${p} close=${close} t="Leistungswerte" load=${async () => p.list}/>`;
 
   /* ---------- Seite im Profil ---------- */
   V.stravaText = (st, s) => {
     const v = st.settings.strava || {};
-    return V.WEB
-      ? 'Nur in VITALIS in Claude'
-      : st.mode === 'demo'
-        ? 'Nur im eigenen Profil'
-        : !s.ready
-          ? 'Verbindung wird geprüft'
-          : !s.on
-            ? 'In dieser Ansicht nicht verfügbar'
-            : v.at
-              ? `Zuletzt abgerufen ${F.when(v.at)}`
-              : 'Trainings, Bestzeiten und FTP übernehmen';
+    return st.mode === 'demo'
+      ? 'Nur im eigenen Profil'
+      : !s.ready
+        ? 'Verbindung wird geprüft'
+        : !s.on
+          ? 'In dieser Ansicht nicht verfügbar'
+          : v.at
+            ? `Zuletzt abgerufen ${F.when(v.at)}`
+            : 'Trainings, Bestzeiten und FTP übernehmen';
   };
   V.views.strava = () => {
     const st = V.useSt(),
       s = V.useStrava(),
       v = st.settings.strava || {},
       own = st.log.filter(l => l.src === 'strava');
-    if (V.WEB)
-      return html`<${Page} t="Strava" narrow><section class="card"><${Empty} icon="download" t="Strava läuft über Claude" x="Die Web-App hat keinen Zugang zu Strava. Ruf deine Trainings in VITALIS in Claude ab und bring sie mit dem Sicherungscode hierher."/><div class="col g8"><${Btn} k="p" w icon="swap" onClick=${() => nav.sheet('code')}>Zum Sicherungscode<//><a class="btn w" href=${V.CLAUDE_URL} target="_blank" rel="noopener">VITALIS in Claude öffnen</a></div></section><//>`;
+    if (V.WEB) return html`<${V.views.import} p=${{}}/>`; // ohne Claude geht es nur über Dateien
     return html`<${Page} t="Strava" narrow><section class="card col g12"><p>VITALIS liest Trainings, Herzfrequenz, Bestzeiten und Zonen über den Strava-Connector deines Claude-Kontos. Du wählst aus, was übernommen wird. An Strava wird nichts geschrieben.</p>${
       st.mode === 'demo'
         ? html`<${Note}>Im Demo-Profil ist der Abruf ausgeschaltet, damit sich echte und erfundene Daten nicht mischen.<//><${Btn} k="p" onClick=${() => V.enterOwn()}>${V.hasOwn() ? 'Zu meinem Profil wechseln' : 'Eigenes Profil einrichten'}<//>`
         : !s.ready
           ? html`<p class="sm mu" role="status">Die Verbindung wird geprüft.</p>`
           : !s.on
-            ? html`<${Note} icon="cloudoff">${why({ code: 'capability_disabled' })[1]} Bis dahin trägst du Trainings unter Training, Verlauf selbst nach.<//>`
+            ? html`<${Note} icon="cloudoff">${why({ code: 'capability_disabled' })[1]} Ohne Verbindung geht es mit einer Datei aus Strava.<//><${Btn} k="p" icon="upload" onClick=${() => nav.push('import')}>Datei importieren<//>`
             : html`<div class="col g8"><${Btn} k="p" icon="download" onClick=${() => nav.sheet('stravaPick')}>Trainings abrufen<//><${Btn} icon="timer" onClick=${() => nav.sheet('stravaBest')}>Bestzeiten und FTP abgleichen<//></div>${v.at && html`<p class="sm mu">Zuletzt abgerufen ${F.when(v.at)}${own.length ? `, ${own.length} ${own.length === 1 ? 'Einheit' : 'Einheiten'} im Verlauf` : ''}.</p>`}`
     }</section>
     ${
@@ -649,7 +517,7 @@
         }}/>`
       }</section>`
     }
-    <section class="col g12"><${Head} t="Gut zu wissen"/><div class="card ls"><${Item} icon="device" t="Garmin, COROS, Polar, Apple Watch" s="Trainings kommen mit, wenn deine Uhr sie an Strava überträgt."/><${Item} icon="moon" t="Schlaf, HRV und Ruhepuls" s="Diese Werte liefert Strava nicht. Du trägst sie im Morgen-Check-in ein."/><${Item} icon="pulse" t="Anstrengung" s="Fehlt deine Angabe in Strava, schätzt VITALIS sie aus dem Relative Effort und kennzeichnet das."/></div></section><//>`;
+    <section class="col g12"><${Head} t="Gut zu wissen"/><div class="card ls"><${Item} icon="device" t="Garmin, COROS, Polar, Apple Watch" s="Trainings kommen mit, wenn deine Uhr sie an Strava überträgt."/><${Item} icon="moon" t="Schlaf, HRV und Ruhepuls" s="Diese Werte liefert Strava nicht. Du trägst sie im Morgen-Check-in ein oder importierst sie als Datei aus Garmin." chev onClick=${() => nav.push('import')}/><${Item} icon="pulse" t="Anstrengung" s="Fehlt deine Angabe in Strava, schätzt VITALIS sie aus Relative Effort oder Puls und kennzeichnet das."/></div></section><//>`;
   };
   /** Karte in der Einrichtung und an anderen Stellen */
   V.StravaCard = ({ apply, cur }) => {
@@ -657,7 +525,7 @@
       st = V.useSt(),
       n = st.log.filter(l => l.src === 'strava').length;
     if (!s.on || st.mode === 'demo') return null;
-    return html`<section class="card col g12"><div class="row g12"><span class="ic c-lime"><${Icon} n="download"/></span><div class="f1 col g2"><h3 class="h3">Du nutzt Strava?</h3><p class="sm mu">Bestzeiten, FTP und bisherige Trainings lassen sich übernehmen.${n ? ` ${n} ${n === 1 ? 'Training ist' : 'Trainings sind'} schon da.` : ''}</p></div></div><div class="row wrap g8"><${Btn} sm onClick=${() => nav.sheet('stravaBest', { apply, cur })}>Bestzeiten und FTP<//><${Btn} sm onClick=${() => nav.sheet('stravaPick', { apply, cur })}>Trainings<//></div></section>`;
+    return html`<section class="card col g12"><div class="row g12"><span class="ic c-lime"><${Icon} n="download"/></span><div class="f1 col g2"><h2 class="h3">Du nutzt Strava?</h2><p class="sm mu">Bestzeiten, FTP und bisherige Trainings lassen sich übernehmen.${n ? ` ${n} ${n === 1 ? 'Training ist' : 'Trainings sind'} schon da.` : ''}</p></div></div><div class="row wrap g8"><${Btn} sm onClick=${() => nav.sheet('stravaBest', { apply, cur })}>Bestzeiten und FTP<//><${Btn} sm onClick=${() => nav.sheet('stravaPick', { apply, cur })}>Trainings<//></div></section>`;
   };
 
   /* ---------- Neue Trainings beim Öffnen ---------- */

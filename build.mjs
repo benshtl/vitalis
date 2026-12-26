@@ -39,7 +39,16 @@ out['app.css'] = await mini(
 );
 
 /* ---------- Seite ---------- */
-const head = `<meta name="description" content="Training, Ernährung und Erholung in einem Plan, der sich nach deinem Dienst richtet.">
+const WHAT = 'Training, Ernährung und Erholung in einem Plan, der sich nach deinem Alltag und deinem Dienst richtet.',
+  SITE = 'https://benshtl.github.io/vitalis/';
+/* og: Vorschau, wenn der Link in einem Chat landet */
+const head = `<meta name="description" content="${WHAT}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VITALIS">
+<meta property="og:description" content="${WHAT} Mit eigenem Profil auf deinem Gerät, Daten aus Garmin und Strava lassen sich mitbringen.">
+<meta property="og:url" content="${SITE}">
+<meta property="og:image" content="${SITE}icon-512.png">
+<meta property="og:locale" content="de_DE">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
@@ -69,7 +78,7 @@ out['manifest.webmanifest'] = JSON.stringify(
     id: './',
     name: 'VITALIS – Training, Ernährung, Erholung',
     short_name: 'VITALIS',
-    description: 'Training, Ernährung und Erholung in einem Plan, der sich nach deinem Dienst richtet.',
+    description: WHAT,
     lang: 'de',
     start_url: './',
     scope: './',

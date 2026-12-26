@@ -5,6 +5,8 @@ const fs = require('fs'),
 module.exports = (files, now) => {
   const M = new Map(),
     ctx = { console, Intl, Date, Math, JSON, structuredClone, setTimeout, clearTimeout, performance };
+  /* Dateien lesen */
+  Object.assign(ctx, { Blob, Response, TextDecoder, TextEncoder, DecompressionStream, TransformStream, AbortController });
   Object.assign(ctx, {
     window: ctx,
     React: {},

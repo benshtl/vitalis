@@ -56,7 +56,9 @@
   /** Eine Zeile zum Stand, null wenn das Widget zu einem anderen Konto gehört */
   V.widgetText = st =>
     V.WEB
-      ? 'Läuft über VITALIS in Claude'
+      ? V.linked()
+        ? 'Läuft über VITALIS in Claude'
+        : null
       : V.owner === false
         ? null
         : st.mode === 'demo'

@@ -173,6 +173,7 @@
       n = o => Object.entries(o).filter(([k, v]) => v != null && v !== '' && k !== 'gear').length,
       sub = o => (n(o) ? `${n(o)} ${n(o) === 1 ? 'Angabe' : 'Angaben'}` : 'Freiwillig, macht Zielbereiche genauer'),
       bad = (...k) => k.some(x => er[x]),
+      best = L => up({ perf: L.reduce((a, x) => (x.g ? { ...a, [x.g]: { ...(a[x.g] || {}), [x.k]: x.v } } : { ...a, [x.k]: x.v }), q) }),
       /* Neue Sportart: Das nötige Gerät ist gleich angetippt, sonst fiele sie sofort wieder aus dem Plan */
       sport = v => {
         const neu = (...x) => x.some(k => v.includes(k) && !S.includes(k)),
@@ -180,7 +181,7 @@
         up({ sports: v, ...(e && !solo ? { equip: { ...e, bike: e.bike || neu('bike', 'tri'), pool: e.pool || neu('swim', 'tri') } } : {}) });
       };
     return html`<${Chips} multi v=${S} on=${sport} o=${V.SPORT_CHOICES}/>${er.sports && html`<p class="sm rd" role="alert">${er.sports}</p>`}
-    <${V.StravaCard} cur=${() => q} apply=${L => up({ perf: L.reduce((a, x) => ({ ...a, [x.g]: { ...(a[x.g] || {}), [x.k]: x.v } }), q) })}/>
+    <${V.StravaCard} cur=${() => q} apply=${best}/>${!solo && html`<${V.ImportCard} cur=${() => q} apply=${best}/>`}
     ${has('run', 'tri', 'hyrox') && html`<${Fold} t="Laufen" s=${sub(q.run)} open=${bad('km', 'pace', 'pb5', 'pb10', 'pbHM', 'pbM')}><div class="grid2"><${Num} l="Pro Woche" u=${U.dl} v=${U.d(q.run.km)} on=${v => pf('run', { km: U.dIn(v) })} er=${er.km}/><${ui.HMS} l=${'Lockeres Tempo pro ' + U.dl} v=${q.run.pace && (U.set.d === 'mi' ? q.run.pace * 1.609 : q.run.pace)} on=${v => pf('run', { pace: v && (U.set.d === 'mi' ? v / 1.609 : v) })} er=${er.pace}/></div><div class="grid2"><${ui.HMS} l="Bestzeit 5 km" v=${q.run.pb5} on=${v => pf('run', { pb5: v })} er=${er.pb5}/><${ui.HMS} l="Bestzeit 10 km" v=${q.run.pb10} on=${v => pf('run', { pb10: v })} er=${er.pb10}/></div><${ui.HMS} l="Bestzeit Halbmarathon" k="hms" v=${q.run.pbHM} on=${v => pf('run', { pbHM: v })} er=${er.pbHM}/><${ui.HMS} l="Bestzeit Marathon" k="hms" v=${q.run.pbM} on=${v => pf('run', { pbM: v })} er=${er.pbM}/><//>`}
     ${has('bike', 'tri') && html`<${Fold} t="Radfahren" s=${sub(q.bike)} open=${bad('ftp', 'speed')}><div class="grid2"><${Num} l="FTP" u="W" dec=${0} v=${q.bike.ftp} on=${v => pf('bike', { ftp: v })} er=${er.ftp}/><${Num} l="Übliches Tempo" u=${U.dl + '/h'} v=${U.d(q.bike.speed)} on=${v => pf('bike', { speed: U.dIn(v) })} er=${er.speed}/></div><${Range} l="Übliche Fahrtdauer" v=${q.bike.dur || 60} on=${v => pf('bike', { dur: v })} min=${30} max=${300} step=${15} show=${F.dur}/><p class="sm mu">FTP ist die Leistung, die du etwa eine Stunde halten kannst.</p><//>`}
     ${
@@ -327,7 +328,7 @@
         () => ({
           ...st,
           profile: p,
-          body: st.body.length ? st.body : [{ id: 'x', date: t, w: p.weight }],
+          body: p.weight ? [...st.body, { id: 'x', date: t, w: p.weight }] : st.body, // die Angabe von eben gilt, auch neben übernommenen Werten
           plan: { ...st.plan, start: st.plan.start || D.mon(t), baseHours: st.plan.baseHours ?? V.recentHours(st) },
         }),
         [p, st],
