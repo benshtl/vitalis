@@ -243,6 +243,7 @@ p = Eiweiß, c = Kohlenhydrate, f = Fett, fi = Ballaststoffe, alk = Alkohol, all
     o.push(
       `VERFÜGBAR: ${p.avail.hours} h pro Woche, ${p.avail.days.map((x, i) => `${V.DAY2[i]} ${!x.on ? 'nie' : x.flex ? 'flexibel' : x.m + ' min'}`).join(', ')}, bevorzugt ${(p.avail.prefer || []).map(x => ({ morning: 'morgens', noon: 'mittags', afternoon: 'nachmittags', evening: 'abends' })[x]).join('/') || 'egal'}.${p.avail.notes ? ` Hinweis der Person: "${p.avail.notes.slice(0, 400)}"` : ''}`,
     );
+    if (p.equip) o.push(V.kitAI(st));
     o.push('NÄCHSTE 10 TAGE (Dienst | freie Fenster | Training mit ID):');
     for (const d of D.range(t, 10)) {
       const i = V.day(st, d),
@@ -321,7 +322,7 @@ FACHLICHE LEITPLANKEN
 - Ist die Person krank gemeldet, schlage vor dem genannten Start kein Training vor, auch nicht „nur locker“. Im Wiedereinstieg nur lockere Einheiten bis zur genannten Minutenzahl. Deute keine Beschwerden. Krank melden, beschwerdefrei melden und die Pause beenden kann nur die Person selbst, über das Thermometer auf der Startseite.
 - Kein Gewichtsverlust über 0,7\u00a0% pro Woche, keine Crash-Diäten, kein Entwässern. Bei Hinweisen auf gestörtes Essverhalten keine Zahlen nennen, sondern behutsam Unterstützung empfehlen.
 - Plane nie in Dienst- oder Schlafzeiten, nichts Intensives direkt nach einem Nachtdienst, intensive Einheiten nicht an aufeinanderfolgenden Tagen. Schlüsseleinheiten haben Vorrang. Verpasste Einheiten nicht unüberlegt nachholen.
-
+${st.profile.equip ? '- Beachte AUSRÜSTUNG: Rad nur mit vorhandenem Gerät, draußen nur in der genannten Zeit, kein Schwimmen ohne Schwimmbad, Kraftübungen nur mit vorhandenen Kraftgeräten. Die Auswahl ändert nur die Person selbst, im Reiter Training unter „Meine Ausrüstung“.\n' : ''}
 ÄNDERUNGEN VORSCHLAGEN
 Wenn eine Änderung sinnvoll ist oder verlangt wird, hänge ganz am Ende genau einen Block an:
 \`\`\`vitalis
@@ -369,7 +370,7 @@ ${V.context(st)}`;
           ov = S.some(
             q => q.id !== s.id && q.date === x.date && q.status === 'planned' && hm(q.start) < hm(start) + dur && hm(start) < hm(q.start) + q.dur,
           );
-        if ((cf && cf.hard) || ov) {
+        if ((cf && (cf.hard || cf.kit)) || ov) {
           const b = V.bestSlot(
             st,
             { ...V.toItem(s), dur, min: Math.min(dur, V.arch(s.arch).min) },
@@ -400,8 +401,37 @@ ${V.context(st)}`;
           bad.push(`${s.title}: unbekannte Einheit.`);
           continue;
         }
-        ok.push({ ...base, arch: x.arch, dur: V.clamp(Math.round(V.num(x.dur) || s.dur), 10, 480) });
-      } else if (x.a === 'drop') ok.push(base);
+        const T = V.arch(x.arch),
+          no = V.kitIssue(st, {
+            date: okD(x.date) ? x.date : s.date,
+            start: okT(x.start) ? x.start : s.start,
+            dur: V.num(x.dur) || s.dur,
+            arch: x.arch,
+            sport: T.sport,
+            int: T.int,
+          });
+        if (no) {
+          bad.push(`${T.t} am ${F.wdm(s.date)}: ${no.why}.`);
+          continue;
+        }
+        /* Vorschlag aus der eigenen Ausrüstungsprüfung: Termin, Name und Original bleiben erhalten */
+        const kit =
+          x.kit && okD(x.date) && okT(x.start)
+            ? {
+                kit: true,
+                date: x.date,
+                start: V.mh(hm(x.start)),
+                name: x.name ? String(x.name).slice(0, 40) : undefined,
+                note: x.note ? String(x.note).slice(0, 160) : undefined,
+                key: !!x.key,
+                prio: V.clamp(V.num(x.prio) || 3, 1, 6),
+                src: 'auto',
+                ...(x.sub && V.ARCH[x.sub.arch] ? { sub: x.sub } : {}),
+                ...(x.dev === 'cross' || x.dev === 'erg' ? { dev: x.dev } : {}),
+              }
+            : {};
+        ok.push({ ...base, arch: x.arch, dur: V.clamp(Math.round(V.num(x.dur) || s.dur), 10, 480), ...kit });
+      } else if (x.a === 'drop') ok.push(x.kit && x.del ? { ...base, del: true } : base);
       else if (x.a === 'add') {
         if (!V.ARCH[x.arch] || x.arch === 'race' || !okD(x.date)) {
           bad.push('Eine neue Einheit hatte ungültige Angaben.');
@@ -411,7 +441,7 @@ ${V.context(st)}`;
           dur = V.clamp(Math.round(V.num(x.dur) || T.min + 15), 10, 480);
         let start = okT(x.start) ? V.mh(hm(x.start)) : null;
         const cf = start && V.conflict(st, { date: x.date, start, dur, sport: T.sport, int: T.int, status: 'planned' });
-        if (!start || (cf && cf.hard)) {
+        if (!start || (cf && (cf.hard || cf.kit))) {
           const b = V.bestSlot(
             st,
             { arch: x.arch, dur, min: Math.min(dur, T.min), prio: 2, int: T.int, sport: T.sport, grp: T.grp, long: T.long },
@@ -419,7 +449,8 @@ ${V.context(st)}`;
             S,
           );
           if (!b) {
-            bad.push(`${T.t} am ${F.wdm(x.date)}: kein freies Fenster.`);
+            const no = V.kitIssue(st, { date: x.date, start: start || '12:00', dur, arch: x.arch, sport: T.sport, int: T.int });
+            bad.push(`${T.t} am ${F.wdm(x.date)}: ${no ? no.why : 'kein freies Fenster'}.`);
             continue;
           }
           start = b.start;
@@ -547,6 +578,20 @@ ${V.context(st)}`;
       return {
         t: `Schmerzen sind ein Stoppsignal, belaste die Stelle vorerst nicht. Halten sie länger als ein paar Tage an oder sind sie stark, lass es ärztlich oder physiotherapeutisch abklären.${s ? ` ${s.title} heute kannst du auslassen, eine Pause kostet keine Form.` : ''}`,
         ...(s ? acts([{ a: 'drop', id: s.id, why: 'Schonung wegen Beschwerden' }], 'Heute pausieren') : {}),
+      };
+    }
+    if (
+      /ausrüstung|equipment|rollentrainer|ergometer|heimtrainer|spinning|laufband|crosstrainer|rudergerät|(trainings|fitness)gerät/.test(q) ||
+      (/\brolle\b|fahrrad|rennrad|\brad\b|schwimmbad|hallenbad|hantel|kettlebell|klimmzugstange|fitnessstudio/.test(q) &&
+        /\b(kein\w*|ohne|neue[sn]?|gekauft|bekomme|kaputt|defekt|geschlossen|fehlt|habe (ich )?(nur|jetzt))\b/.test(q) &&
+        !/spiel/.test(q))
+    ) {
+      const K = st.profile.equip ? V.kitSum(st, st.profile).filter(x => x.icon !== 'strength') : [];
+      return {
+        t: K.length
+          ? `So plant VITALIS mit deiner Ausrüstung:\n${K.map(x => `- **${x.t}:** ${x.x}`).join('\n')}\nHat sich etwas geändert, tippe es unter „Meine Ausrüstung“ an. Vor jeder Planänderung siehst du eine Vorschau.`
+          : 'Tippe unter „Meine Ausrüstung“ an, was du nutzen kannst. Fehlt zum Beispiel ein Rollentrainer, legt der Plan Radeinheiten ins Tageslicht oder ersetzt sie. Vor jeder Planänderung siehst du eine Vorschau.',
+        go: { k: 'kit', t: 'Ausrüstung öffnen' },
       };
     }
     const m = /(\d{2,3})\s*(?:min|minuten)/.exec(q) || (/(?:eine|1)\s*stunde/.test(q) ? [0, '60'] : null);
@@ -738,10 +783,10 @@ ${V.context(st)}`;
       const C = V.replan(st, t, 14);
       if (C.length)
         return {
-          t: `${C.length} ${C.length === 1 ? 'Einheit kollidiert' : 'Einheiten kollidieren'} in den nächsten zwei Wochen mit Dienst, Schlaf oder Terminen. Mein Vorschlag:`,
+          t: `${C.length} ${C.length === 1 ? 'Einheit kollidiert' : 'Einheiten kollidieren'} in den nächsten zwei Wochen mit ${C.every(x => x.kit) ? 'deiner Ausrüstung' : C.some(x => x.kit) ? 'Dienst, Terminen oder deiner Ausrüstung' : 'Dienst, Schlaf oder Terminen'}. Mein Vorschlag:`,
           ok: C,
           bad: [],
-          ti: 'An den Dienst anpassen',
+          ti: C.every(x => x.kit) ? 'An die Ausrüstung anpassen' : 'An den Dienst anpassen',
         };
       const nx = D.add(D.mon(t), 7);
       return {
@@ -873,6 +918,7 @@ ${V.context(st)}`;
     event: () => nav.sheet('eventForm'),
     checkin: () => nav.sheet('checkin'),
     ill: () => nav.sheet('ill'),
+    kit: () => nav.push('kit'),
     eat: m => {
       nav.tab('food', 'diary');
       nav.sheet('describe', { text: m.arg, auto: 1 });

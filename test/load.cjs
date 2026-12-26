@@ -14,7 +14,8 @@ module.exports = (files, now) => {
     navigator: {},
   });
   vm.createContext(ctx);
-  for (const f of files) {
+  /* Die Planung fragt die Ausrüstung ab, beide gehören zusammen */
+  for (const f of files.flatMap(f => (f === 'engine-plan.js' ? [f, 'engine-kit.js'] : [f]))) {
     if (f === 'transfer.js') ctx.V.ui = {};
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/js', f), 'utf8'), ctx, { filename: f });
   }

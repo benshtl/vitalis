@@ -553,11 +553,12 @@
     const i = V.day(st, s.date),
       a = abs(s.date, hm(s.start)),
       b = a + s.dur,
-      hit = (x, y) => a < y && b > x;
+      hit = (x, y) => a < y && b > x,
+      kit = () => (V.kitIssue ? V.kitIssue(st, s) : null); // Ausrüstung und Tageslicht, siehe engine-kit.js
     if (i.ill && i.ill.phase !== 'ramp') return { hard: true, ill: true, text: 'liegt in deiner Krankheitspause' };
     if (i.ill && s.arch !== 'race' && (s.int !== 'easy' || s.dur > i.ill.max))
       return { hard: true, ill: true, text: `ist für Stufe ${i.ill.step} des Wiedereinstiegs zu viel (höchstens ${i.ill.max} min, ganz locker)` };
-    if (i.windows.some(w => w.kind === 'duty' && a >= w.s - 1 && b <= w.e + 1 && (!w.kinds.length || w.kinds.includes(s.sport)))) return null;
+    if (i.windows.some(w => w.kind === 'duty' && a >= w.s - 1 && b <= w.e + 1 && (!w.kinds.length || w.kinds.includes(s.sport)))) return kit();
     for (const w of [...i.work, ...i.over])
       if (hit(w.sp.s, w.sp.e))
         return {
@@ -580,7 +581,7 @@
     for (const w of [...i.work, ...i.over])
       if (hit(w.sp.s - com, w.sp.e + com)) return { hard: false, text: `ist mit ${com} min Arbeitsweg zu knapp am ${V.shiftName(w)}` };
     if (i.endsNight && s.int === 'hard') return { hard: false, text: 'ist eine harte Einheit direkt nach einem Nachtdienst' };
-    return null;
+    return kit();
   };
   /** Fenster, in das die Einheit (Beginn a, Dauer dur) hineinpasst, abzüglich anderer Einheiten desselben Tages */
   V.openWindows = (st, d, sessions = [], skipId) => {

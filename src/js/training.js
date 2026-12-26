@@ -14,7 +14,7 @@
     brick: ['brick'],
     mobility: ['mob'],
     team: ['team'],
-    other: ['cardio'],
+    other: ['cardio', 'cardio_int'],
   };
   V.ARCH_BY = ARCH_BY;
   const exLine = e => {
@@ -55,8 +55,8 @@
       still = sick && D.range(mon, 7).some(d => V.sickOn(st, d));
     return html`<div class="col g20">
     <div class="row sb g8"><${IB} n="left" f label="Vorherige Woche" onClick=${() => setMon(D.add(mon, -7))}/><button type="button" class="col ctr f1" onClick=${() => setMon(D.mon(D.today()))}><span class="h3">${mon === D.mon(D.today()) ? 'Diese Woche' : mon === D.add(D.mon(D.today()), 7) ? 'Nächste Woche' : 'KW ' + D.week(mon)}</span><span class="sm mu">${+mon.slice(8)}.${mon.slice(5, 7) !== end.slice(5, 7) ? ' ' + V.MON3[+mon.slice(5, 7) - 1] : ''} bis ${F.dm(end)}</span></button><${IB} n="right" f label="Nächste Woche" onClick=${() => setMon(D.add(mon, 7))}/></div>
-    <${V.SyncBtn}/>${k && html`<${V.IllRow} st=${st}/>`}
-    ${cf.length > 0 && future && html`<button type="button" class="card t row g12" onClick=${() => nav.sheet('replan', { list: cf, title: 'Umplanung prüfen' })}><span class="ic c-orange"><${Icon} n="calx"/></span><span class="f1 col g2"><span class="md">${cf.length} ${cf.length === 1 ? 'Einheit passt' : 'Einheiten passen'} nicht mehr</span><span class="sm mu">Dienst, Schlaf oder Termin überschneidet sich</span></span><${Icon} n="right" s="18" c="mu2"/></button>`}
+    <${V.SyncBtn}/><${V.KitRow} st=${st}/>${k && html`<${V.IllRow} st=${st}/>`}
+    ${cf.length > 0 && future && html`<button type="button" class="card t row g12" onClick=${() => nav.sheet('replan', { list: cf, title: 'Umplanung prüfen' })}><span class="ic c-orange"><${Icon} n="calx"/></span><span class="f1 col g2"><span class="md">${cf.length} ${cf.length === 1 ? 'Einheit passt' : 'Einheiten passen'} nicht mehr</span><span class="sm mu">${cf.every(x => x.kit) ? 'Gerät, Tageslicht oder Schwimmbad fehlt' : cf.some(x => x.kit) ? 'Dienst, Termin oder Ausrüstung passt nicht' : 'Dienst, Schlaf oder Termin überschneidet sich'}</span></span><${Icon} n="right" s="18" c="mu2"/></button>`}
     ${ms.length > 0 && mon === D.mon(D.today()) && html`<button type="button" class="card t row g12" onClick=${() => V.go({ go: 'missed' })}><span class="ic"><${Icon} n="history"/></span><span class="f1 col g2"><span class="md">${ms.length === 1 ? ms[0].title + ' ist offen geblieben' : ms.length + ' Einheiten sind offen geblieben'}</span><span class="sm mu">Nachholen oder auslassen, du entscheidest</span></span><${Icon} n="right" s="18" c="mu2"/></button>`}
     ${i && html`<div class="card col g12"><div class="row sb g12"><div class="col g4"><span class="sm mu">Umfang</span><${Big} v=${F.dur(Math.max(w.planMin, w.doneMin)).replace(/\s(h|min)$/, '')} u=${Math.max(w.planMin, w.doneMin) < 60 ? 'min' : 'h'} c="n2"/></div><div class="col g6" style=${{ alignItems: 'flex-end' }}><${Pill} t="a">${P.name}<//>${sick ? html`<span class="xs mu2">Wegen Krankheit angepasst</span>` : i.deload ? html`<${Pill}>Entlastung<//>` : html`<span class="xs mu2">Vorgabe ${F.n(i.hours, 1)} h</span>`}</div></div><${Ticks} p=${(w.doneMin / Math.max(1, w.planMin)) * 100} label="Wochenfortschritt"/><p class="sm mu">${still ? 'Erholung geht vor. Was ausfällt, musst du nicht nachholen.' : sick ? 'Locker und kurz zurück ins Training, Stufe für Stufe.' : i.deload ? 'Weniger Umfang, damit dein Körper die letzten Wochen verarbeitet.' : P.why}</p></div>`}
     ${none && future && !sick ? html`<div class="card"><${ui.Empty} icon="calplus" t="Für diese Woche gibt es noch keinen Plan" x=${st.profile.avail.shift ? 'Einheiten werden etwa vier Wochen im Voraus gelegt, weil dein Dienstplan danach meist noch offen ist.' : 'Einheiten werden etwa vier Wochen im Voraus gelegt und danach fortlaufend ergänzt.'} a="Plan erstellen" onA=${() => nav.sheet('genPlan', { from: mon < D.today() ? D.today() : mon })}/></div>` : html`<div class="card ls" style=${{ paddingBlock: 4 }}>${D.range(mon, 7).map(d => html`<${DayBlock} key=${d} st=${st} d=${d}/>`)}</div>`}
@@ -93,7 +93,9 @@
     <div class="card in t col g8"><div class="row sb g8"><span class="md">Woche ab ${F.dm(cur.mon)}</span><span class="sm mu">${V.PHASES[cur.phase].name}${cur.deload ? ', Entlastung' : ''}</span></div><p class="sm mu">${F.n(cur.hours, 1)} h Vorgabe${sum.n ? `, ${sum.n} Einheiten im Kalender` : ''}. Bausteine: ${bp
       .map(x => V.arch(x.arch).t)
       .filter((x, i, a) => a.indexOf(x) === i)
-      .join(', ')}.</p>${cur.evs.map(x => html`<p key=${x.id} class="sm"><span class="md">${x.name}</span>, ${F.wdm(x.date)}</p>`)}</div></div>
+      .join(
+        ', ',
+      )}.${V.kitOff(st, cur.mon, bp)}</p>${cur.evs.map(x => html`<p key=${x.id} class="sm"><span class="md">${x.name}</span>, ${F.wdm(x.date)}</p>`)}</div></div>
     <section class="col g12"><${Head} t="Phasen"/><div class="card ls">${g.map((x, i) => {
       const on = t >= x.s && t <= x.end;
       return html`<div key=${i} class="row top g12" style=${{ padding: '12px 0' }}><span style=${{ width: 10, height: 10, borderRadius: 3, marginTop: 6, background: `var(--${CP[x.p]})` }} class="fn"></span><div class="f1 col g2"><div class="row sb g8"><span class="md">${V.PHASES[x.p].name}${on ? ', aktuell' : ''}</span><span class="sm mu fn">${x.n} ${x.n === 1 ? 'Woche' : 'Wochen'}</span></div><span class="sm">${F.dm(x.s)} bis ${F.dm(x.end)}</span><span class="sm mu">${V.PHASES[x.p].why}</span></div></div>`;
@@ -190,7 +192,8 @@
     const c = V.content(st, s),
       T = V.arch(s.arch),
       cf = V.conflict(st, s),
-      km = V.estKm(st, s),
+      km = V.isBox(st, s) ? null : V.estKm(st, s),
+      loc = V.LOC[V.locOf(st, s)],
       fu = V.fueling(st, s),
       kc = V.kcalOf(s.sport, s.dur, s.rpe, V.weightAt(st), { km: s.sport === 'run' ? km : null }),
       done = s.status === 'done',
@@ -198,7 +201,7 @@
       pf = V.perf(st.profile),
       est = c.steps && { run: pf.est.run, bike: pf.est.bike, swim: pf.est.swim, brick: pf.est.run || pf.est.bike }[s.sport];
     return html`<${Page} t=${F.rel(s.date) + ', ' + s.start + ' Uhr'} narrow r=${html`<${IB} n="dots" f label="Weitere Aktionen" onClick=${() => nav.sheet('sessionMenu', { id: s.id })}/>`}>
-    <div class="col g10"><div class="row wrap g6"><${Pill}><${Icon} n=${V.sport(s.sport).icon} s="15"/>${V.sport(s.sport).name}<//>${s.key && html`<${Pill} t="a">Schlüsseleinheit<//>`}${s.deload && !s.ramp && html`<${Pill}>Entlastung<//>`}${s.src === 'user' && html`<${Pill}>Angepasst<//>`}${s.ramp && html`<${Pill} t="a">Wiedereinstieg, Stufe ${s.ramp} von 3<//>`}${s.status === 'skipped' && html`<${Pill} t="o">${s.ill ? 'Pausiert, krank' : 'Ausgelassen'}<//>`}${done && html`<${Pill} t="a">Erledigt<//>`}</div><h2 class="h0">${s.title}</h2><p class="mu">${T.why}</p></div>
+    <div class="col g10"><div class="row wrap g6"><${Pill}><${Icon} n=${V.sport(s.sport).icon} s="15"/>${V.sport(s.sport).name}<//>${loc && html`<${Pill}><${Icon} n=${loc[1]} s="15"/>${loc[0][0].toUpperCase() + loc[0].slice(1)}<//>`}${s.key && html`<${Pill} t="a">Schlüsseleinheit<//>`}${s.deload && !s.ramp && html`<${Pill}>Entlastung<//>`}${s.src === 'user' && html`<${Pill}>Angepasst<//>`}${s.ramp && html`<${Pill} t="a">Wiedereinstieg, Stufe ${s.ramp} von 3<//>`}${s.status === 'skipped' && html`<${Pill} t="o">${s.ill ? 'Pausiert, krank' : 'Ausgelassen'}<//>`}${done && html`<${Pill} t="a">Erledigt<//>`}</div><h2 class="h0">${s.title}</h2><p class="mu">${T.why}</p></div>
     <div class="card"><div class="grid4"><${ui.Stat} l="Dauer" v=${F.dur(s.dur).replace(/\s(h|min)$/, '')} u=${s.dur < 60 ? 'min' : 'h'} c="n4"/><${ui.Stat} l="Intensität" v=${{ easy: 'locker', mod: 'mittel', hard: 'hart' }[s.int]} c="n4"/>${km ? html`<${ui.Stat} l="Strecke" v=${F.n(U.d(km), km < 10 ? 1 : 0)} u=${U.dl} c="n4"/>` : html`<${ui.Stat} l=${c.ex ? 'Sätze' : 'RPE'} v=${c.ex ? sets : s.rpe} c="n4"/>`}<${ui.Stat} l="Energie" v=${F.n(U.e(kc))} u=${U.el} c="n4"/></div></div>
     ${cf && html`<div class="card t row top g12"><span class="ic c-orange"><${Icon} n="alert"/></span><div class="f1 col g8"><p class="md">Diese Einheit ${cf.text}.</p><${Btn} sm onClick=${() => nav.sheet('move', { id: s.id })}>Neuen Termin finden<//></div></div>`}
     ${s.ramp && !done && html`<div class="card t row top g12"><span class="ic c-orange"><${Icon} n="hbeat"/></span><div class="f1 col g4"><p class="md">Ganz locker bleiben</p><p class="sm mu">Prüf vorher deinen Ruhepuls: Mehr als 10 Schläge über normal heißt heute Pause. Bei Schwindel, Atemnot, Herzstolpern oder Druck in der Brust hör sofort auf und lass es ärztlich abklären.</p></div></div>`}
@@ -290,7 +293,7 @@
         V.act.apply([{ a: 'move', id: s.id, ...x }], 'Einheit verschoben');
       },
       lab = x => (x >= 88 ? ['Sehr gut', 'a'] : x >= 60 ? ['Gut', 'b'] : ['Möglich', '']);
-    return html`<${Sheet} t=${s.title + ' verschieben'} close=${close} foot=${m && html`<${Btn} k="p" disabled=${cf && cf.hard} onClick=${() => go({ date: d, start: tm, why: ['Von dir gewählt'] })}>Auf ${F.wdm(d)}, ${tm} legen<//>`}>
+    return html`<${Sheet} t=${s.title + ' verschieben'} close=${close} foot=${m && html`<${Btn} k="p" disabled=${cf && cf.hard} onClick=${() => go({ date: d, start: tm, why: ['Von dir gewählt'], own: true })}>Auf ${F.wdm(d)}, ${tm} legen<//>`}>
     <${Seg} label="Auswahl" v=${m} on=${setM} o=${[
       [false, 'Vorschläge'],
       [true, 'Selbst wählen'],
@@ -323,18 +326,30 @@
   };
   const Change = (V.Change = ({ x, on, set }) => {
     const f = x.from,
-      W = {
-        move: 'Verschieben',
-        drop: 'Auslassen',
-        update: 'Kürzen',
-        swap: 'Tauschen',
-        add: 'Hinzufügen',
-        meal: 'Mahlzeit',
-        mealweek: 'Essensplan',
-        shop: 'Einkaufsliste',
-        replan: 'Neu planen',
-      }[x.a];
-    return html`<div class="row top g12" style=${{ padding: '13px 0' }}><div class="f1 col g4"><span class="sm mu">${W}</span><span class="md">${x.title || (x.arch && V.arch(x.arch).t) || W}</span>${f && html`<div class="row wrap g6 sm"><span class="mu" style=${{ textDecoration: x.a === 'drop' ? 'line-through' : 'none' }}>${F.wdm(f.date)}, ${f.start}, ${f.dur} min</span>${x.a !== 'drop' && html`<${Icon} n="aright" s="16" c="mu2"/><span class="md li">${x.date ? `${F.wdm(x.date)}, ${x.start || f.start}` : x.arch ? V.arch(x.arch).t : ''}${x.dur && x.dur !== f.dur ? `${x.date || x.arch ? ', ' : ''}${x.dur} min` : ''}</span>`}</div>`}${!f && x.date && html`<span class="sm li md">${F.wdm(x.date)}${x.start ? ', ' + x.start + ' Uhr' : ''}${x.dur ? ', ' + x.dur + ' min' : ''}</span>`}<span class="sm mu">${[
+      W =
+        x.ti ||
+        {
+          move: 'Verschieben',
+          drop: x.del ? 'Entfällt' : 'Auslassen',
+          update: 'Kürzen',
+          swap: x.back ? 'Wieder möglich' : 'Tauschen',
+          add: 'Hinzufügen',
+          meal: 'Mahlzeit',
+          mealweek: 'Essensplan',
+          shop: 'Einkaufsliste',
+          replan: 'Neu planen',
+        }[x.a],
+      name = x.arch && (x.name || V.arch(x.arch).t),
+      /* Neuer Stand: nur nennen, was sich ändert */
+      to =
+        f &&
+        [
+          x.a === 'swap' && name,
+          x.date && (x.a !== 'swap' || x.date !== f.date) && F.wdm(x.date),
+          x.date && (x.a !== 'swap' || x.date !== f.date || (x.start || f.start) !== f.start) && (x.start || f.start),
+          x.dur && x.dur !== f.dur && `${x.dur} min`,
+        ].filter(Boolean);
+    return html`<div class="row top g12" style=${{ padding: '13px 0' }}><div class="f1 col g4"><span class="sm mu">${W}</span><span class="md">${x.title || name || W}</span>${f && html`<div class="row wrap g6 sm"><span class="mu" style=${{ textDecoration: x.a === 'drop' ? 'line-through' : 'none' }}>${F.wdm(f.date)}, ${f.start}, ${f.dur} min</span>${x.a !== 'drop' && to.length > 0 && html`<${Icon} n="aright" s="16" c="mu2"/><span class="md li">${to.join(', ')}</span>`}</div>`}${!f && x.date && html`<span class="sm li md">${F.wdm(x.date)}${x.start ? ', ' + x.start + ' Uhr' : ''}${x.dur ? ', ' + x.dur + ' min' : ''}</span>`}<span class="sm mu">${[
       x.reason,
       ...(x.why || []),
     ]
@@ -578,7 +593,7 @@
         [6, '6 Wochen'],
         [8, '8 Wochen'],
       ]}/><${ui.Text} l="Beginnen am" type="date" v=${from} min=${D.today()} on=${v => v && setFrom(v < D.today() ? D.today() : v)}/>
-      ${st.plan.baseHours == null && V.baseText(st) && html`<${ui.Note} icon="history">${V.baseText(st)}<//>`}<${ui.Note}>Berücksichtigt werden Dienstplan, Schlafzeiten, private Termine, deine Trainingstage und der Abstand zwischen intensiven Einheiten. Erledigte und selbst angelegte Einheiten bleiben unverändert.<//>`
+      ${st.plan.baseHours == null && V.baseText(st) && html`<${ui.Note} icon="history">${V.baseText(st)}<//>`}<${ui.Note}>Berücksichtigt werden Dienstplan, Schlafzeiten, private Termine, ${st.profile.equip ? 'deine Ausrüstung, ' : ''}deine Trainingstage und der Abstand zwischen intensiven Einheiten. Erledigte und selbst angelegte Einheiten bleiben unverändert.<//>`
         : html`<p class="mu">${g.added.length} Einheiten in ${w} ${w === 1 ? 'Woche' : 'Wochen'}. Noch ist nichts gespeichert.</p>${Array.from(
             { length: w },
             (_, i) => D.add(D.mon(from), i * 7),

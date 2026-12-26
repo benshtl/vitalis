@@ -164,15 +164,22 @@
   };
 
   /* ---------- Schritt 4: Sportarten und Leistung ---------- */
-  const Sport = ({ p, up, er }) => {
+  const Sport = ({ p, up, er, solo }) => {
     const S = p.sports,
+      eq = p.equip || V.kitGuess(p),
       q = p.perf,
       has = (...x) => x.some(k => S.includes(k)),
       pf = (k, x) => up({ perf: { ...q, [k]: { ...q[k], ...x } } }),
       n = o => Object.entries(o).filter(([k, v]) => v != null && v !== '' && k !== 'gear').length,
       sub = o => (n(o) ? `${n(o)} ${n(o) === 1 ? 'Angabe' : 'Angaben'}` : 'Freiwillig, macht Zielbereiche genauer'),
-      bad = (...k) => k.some(x => er[x]);
-    return html`<${Chips} multi v=${S} on=${v => up({ sports: v })} o=${V.SPORT_CHOICES}/>${er.sports && html`<p class="sm rd" role="alert">${er.sports}</p>`}
+      bad = (...k) => k.some(x => er[x]),
+      /* Neue Sportart: Das nötige Gerät ist gleich angetippt, sonst fiele sie sofort wieder aus dem Plan */
+      sport = v => {
+        const neu = (...x) => x.some(k => v.includes(k) && !S.includes(k)),
+          e = p.equip;
+        up({ sports: v, ...(e && !solo ? { equip: { ...e, bike: e.bike || neu('bike', 'tri'), pool: e.pool || neu('swim', 'tri') } } : {}) });
+      };
+    return html`<${Chips} multi v=${S} on=${sport} o=${V.SPORT_CHOICES}/>${er.sports && html`<p class="sm rd" role="alert">${er.sports}</p>`}
     <${V.StravaCard} cur=${() => q} apply=${L => up({ perf: L.reduce((a, x) => ({ ...a, [x.g]: { ...(a[x.g] || {}), [x.k]: x.v } }), q) })}/>
     ${has('run', 'tri', 'hyrox') && html`<${Fold} t="Laufen" s=${sub(q.run)} open=${bad('km', 'pace', 'pb5', 'pb10', 'pbHM', 'pbM')}><div class="grid2"><${Num} l="Pro Woche" u=${U.dl} v=${U.d(q.run.km)} on=${v => pf('run', { km: U.dIn(v) })} er=${er.km}/><${ui.HMS} l=${'Lockeres Tempo pro ' + U.dl} v=${q.run.pace && (U.set.d === 'mi' ? q.run.pace * 1.609 : q.run.pace)} on=${v => pf('run', { pace: v && (U.set.d === 'mi' ? v / 1.609 : v) })} er=${er.pace}/></div><div class="grid2"><${ui.HMS} l="Bestzeit 5 km" v=${q.run.pb5} on=${v => pf('run', { pb5: v })} er=${er.pb5}/><${ui.HMS} l="Bestzeit 10 km" v=${q.run.pb10} on=${v => pf('run', { pb10: v })} er=${er.pb10}/></div><${ui.HMS} l="Bestzeit Halbmarathon" k="hms" v=${q.run.pbHM} on=${v => pf('run', { pbHM: v })} er=${er.pbHM}/><${ui.HMS} l="Bestzeit Marathon" k="hms" v=${q.run.pbM} on=${v => pf('run', { pbM: v })} er=${er.pbM}/><//>`}
     ${has('bike', 'tri') && html`<${Fold} t="Radfahren" s=${sub(q.bike)} open=${bad('ftp', 'speed')}><div class="grid2"><${Num} l="FTP" u="W" dec=${0} v=${q.bike.ftp} on=${v => pf('bike', { ftp: v })} er=${er.ftp}/><${Num} l="Übliches Tempo" u=${U.dl + '/h'} v=${U.d(q.bike.speed)} on=${v => pf('bike', { speed: U.dIn(v) })} er=${er.speed}/></div><${Range} l="Übliche Fahrtdauer" v=${q.bike.dur || 60} on=${v => pf('bike', { dur: v })} min=${30} max=${300} step=${15} show=${F.dur}/><p class="sm mu">FTP ist die Leistung, die du etwa eine Stunde halten kannst.</p><//>`}
@@ -185,8 +192,8 @@
       ]}/><div class="grid2"><${ui.HMS} l="Schnelle 100 m" v=${q.swim.t100} on=${v => pf('swim', { t100: v })} er=${er.t100}/><${Num} l="Übliche Strecke" u="m" dec=${0} v=${q.swim.dist} on=${v => pf('swim', { dist: v })}/></div><//>`
     }
     ${
-      has('strength', 'bodybuilding', 'powerlifting', 'hyrox', 'hiit', 'tri', 'run', 'bike', 'swim') &&
-      html`<${Fold} t="Kraft und Ausrüstung" s=${`${(q.strength.gear || []).length} Geräte gewählt`} open=${has('strength', 'bodybuilding', 'powerlifting') || bad('ssquat', 'sbench', 'sdead')}><${Chips} l="Womit kannst du trainieren?" multi sm v=${q.strength.gear || []} on=${v => pf('strength', { gear: v })} o=${Object.entries(V.GEAR)}/><div class="row wrap g8"><${Btn} sm onClick=${() => pf('strength', { gear: ['barbell', 'dumbbell', 'kettlebell', 'bench', 'cable', 'machine', 'pullbar', 'box', 'band', 'roller'] })}>Fitnessstudio<//><${Btn} sm onClick=${() => pf('strength', { gear: ['band', 'dumbbell'] })}>Zu Hause<//><${Btn} sm onClick=${() => pf('strength', { gear: [] })}>Nur Körpergewicht<//></div>${
+      has('strength', 'bodybuilding', 'powerlifting') &&
+      html`<${Fold} t="Krafttraining" s=${sub(q.strength)} open=${has('bodybuilding', 'powerlifting') || !has('run', 'bike', 'swim', 'tri', 'hyrox') || bad('ssquat', 'sbench', 'sdead')}>${
         has('strength', 'bodybuilding', 'powerlifting') &&
         html`<${Chips} l="Erfahrung mit Krafttraining" sm v=${q.strength.level || null} on=${v => pf('strength', { level: v })} o=${[
           ['beginner', 'Neu dabei'],
@@ -204,6 +211,12 @@
             html`<${Num} key=${x[0]} l=${x[1]} u=${U.wl} v=${U.w(q.strength[x[0]])} on=${v => pf('strength', { [x[0]]: U.wIn(v) })} er=${er['s' + x[0]]}/>`,
         )}</div></div>`
       }<//>`
+    }
+    ${
+      solo
+        ? html`<div class="card ls"><${Item} icon="strength" t="Meine Ausrüstung" s=${V.kitMiss(p) || V.kitText(p)} chev onClick=${() => nav.push('kit')}/></div>`
+        : S.length > 0 &&
+          html`<div class="col g6 mt8"><h2 class="h2">Womit trainierst du?</h2><p class="sm mu">Dein Plan nimmt nur, was du hier antippst, und ersetzt den Rest.</p></div><${V.KitPick} e=${eq} g=${q.strength.gear || []} on=${x => up({ equip: x.e, perf: { ...q, strength: { ...q.strength, gear: x.g } } })}/>`
     }
     ${has('run', 'bike', 'swim', 'tri', 'hyrox', 'hiit') && html`<div class="card"><${Num} l="Maximale Herzfrequenz" r="freiwillig" u="bpm" dec=${0} v=${q.hrMax} on=${v => up({ perf: { ...q, hrMax: v } })} er=${er.hrMax} hi=${q.hrMax ? null : `Ohne Angabe rechnet VITALIS mit etwa ${V.perf(p).hrMax}, geschätzt aus deinem Alter.`}/></div>`}`;
   };
@@ -229,13 +242,6 @@
       ['noon', 'Mittags'],
       ['afternoon', 'Nachmittags'],
       ['evening', 'Abends'],
-    ]}/>
-    <${Chips} l="Diese Orte habe ich" multi v=${a.places} on=${v => set({ places: v })} o=${[
-      ['gym', 'Fitnessstudio', 'strength'],
-      ['pool', 'Schwimmbad', 'swim'],
-      ['outdoor', 'Draußen', 'sun'],
-      ['home', 'Zu Hause', 'home'],
-      ['indoor', 'Rolle oder Laufband', 'bike'],
     ]}/>
     <section class="card col g16"><h3 class="h3">Schlaf</h3><${Range} l="Schlafbedarf" v=${s.need} on=${v => up({ sleep: { ...s, need: v } })} min=${6} max=${10} step=${0.25} show=${v => F.dur(v * 60)}/><div class="grid2"><${Text} l="Normalerweise ins Bett" type="time" v=${s.bed} on=${v => up({ sleep: { ...s, bed: v } })}/><${Text} l="Normalerweise wach" type="time" v=${s.wake} on=${v => up({ sleep: { ...s, wake: v } })}/></div>${er.sleep && html`<p class="sm rd" role="alert">${er.sleep}</p>`}<p class="sm mu">Rund um Früh- und Nachtdienste verschiebt VITALIS das Schlaffenster und plant dort kein Training.</p></section>
     <${Text} l="Was VITALIS noch wissen sollte" r="freiwillig" area v=${a.notes} on=${v => set({ notes: v })} maxLength="400" placeholder="z. B. mittwochs Kinderbetreuung ab 16 Uhr" hi="Der Coach berücksichtigt das. Feste Termine gehören besser in den Kalender."/>`;
@@ -424,11 +430,14 @@
           return;
         }
       }
+      /* Die vorbelegte Ausrüstung gilt, sobald der Schritt mit den Sportarten hinter einem liegt */
+      const q = k > i && S[0] === 'sport' && !p.equip ? { ...p, equip: V.kitGuess(p) } : p;
+      if (q !== p) setP(q);
       if (!edit)
         V.mut(
           ['profile'],
           x => {
-            x.profile = { ...p, name: (p.name || '').trim() };
+            x.profile = { ...q, name: (q.name || '').trim() };
           },
           { undo: false },
         );
@@ -510,7 +519,15 @@
       const e = V.checkStep(k, p);
       setEr(e);
       if (Object.keys(e).length) return;
-      V.mut(['profile', 'body'], n => commit(n, p, st.profile), { toast: 'Gespeichert' });
+      /* Die Ausrüstung hat ihre eigene Seite und kann sich seit dem Öffnen geändert haben */
+      const now = st.profile,
+        q = {
+          ...p,
+          equip: now.equip,
+          perf: { ...p.perf, strength: { ...p.perf.strength, gear: now.perf.strength.gear } },
+          avail: { ...p.avail, places: now.avail.places },
+        };
+      V.mut(['profile', 'body'], n => commit(n, q, now), { toast: 'Gespeichert' });
       d0.current = p;
       nav.back();
       const auto = V.st.plan.sessions.some(s => s.src === 'auto' && s.status === 'planned' && s.date >= D.today());
@@ -526,6 +543,6 @@
       )
         nav.sheet('genPlan');
     };
-    return html`<${Page} t=${V.SECS[k]} narrow><${C} p=${p} up=${up} er=${er} st=${st}/><div style=${{ position: 'sticky', bottom: 82, zIndex: 6, borderRadius: 16, background: 'var(--bg)' }}><${Btn} k="p" w disabled=${!dirty} onClick=${save}>${dirty ? 'Änderungen speichern' : 'Keine Änderungen'}<//></div><//>`;
+    return html`<${Page} t=${V.SECS[k]} narrow><${C} p=${p} up=${up} er=${er} st=${st} solo/><div class="stick"><${Btn} k="p" w disabled=${!dirty} onClick=${save}>${dirty ? 'Änderungen speichern' : 'Keine Änderungen'}<//></div><//>`;
   };
 })();

@@ -83,6 +83,9 @@
     if (k === 'dot') return dot(a, 3, G);
     if (k === 'post') return line([a[0], a[1] + 2], [a[0], 106], 2.6, g) + line([a[0] - 6, a[1] + 2], [a[0] + 6, a[1] + 2], 3.4, G);
     if (k === 'cable') return line([a[0], Math.min(6, a[1])], [a[0], 106], 2.6, g) + dot(a, 2.6, G) + line(a, hand, 1, G);
+    if (k === 'band') return dot(a, 2.4, G) + line(a, hand, 2.2, G); // Widerstandsband ab einem festen Punkt
+    if (k === 'fband') return line(foot, hand, 2.2, G); // Band unter den Füßen
+    if (k === 'table') return rect(a[0], a[2], a[1] - a[0], 4.5, 1.5, G) + rect(a[0] + 4, a[2] + 4, 3, 102 - a[2], 1, g);
     if (k === 'wall') return rect(a[0], 6, 4, 100, 1, g);
     if (k === 'line') return line([a[0], a[1]], [a[2], a[3]], 2.6, g);
     if (k === 'roller') return dot(a, 7.5, g) + dot(a, 4, G);
@@ -193,6 +196,7 @@
       if (p[0] === 'pbar')
         out += line([60, 4], [60, hands[0][1]], 1, C.gear) + line([hands[1][0] - 8, hands[0][1]], [hands[0][0] + 8, hands[0][1]], 3, C.gear);
       if (p[0] === 'fseat') out += rect(44, 74 + y, 32, 5, 2.5, C.gear) + rect(58, 79 + y, 4, 27 - y, 1, C.gear2);
+      if (p[0] === 'fband') for (const m of [1, -1]) out += line([60 + m * 9, 104], hands[m > 0 ? 0 : 1], 2.2, C.gear);
       if (p[0] === 'cables')
         out +=
           line([10, 14], hands[1], 1, C.gear) +

@@ -1,6 +1,6 @@
 # VITALIS – Training, Ernährung und Erholung nach Dienstplan
 
-Sport-App auf Deutsch für Menschen mit wechselnden Diensten: Trainingsplan in freien Zeitfenstern, geführte Workouts, Ernährung mit Rezepten, Einkaufsliste und Mahlzeiten, die man einfach beschreibt statt wiegt, Schlaf und Readiness, Krankheitspause mit langsamem Wiedereinstieg, Auswertungen. Ohne Konto und ohne Server, alle Berechnungen laufen auf dem Gerät.
+Sport-App auf Deutsch für Menschen mit wechselnden Diensten: Trainingsplan in freien Zeitfenstern und passend zur eigenen Ausrüstung, geführte Workouts, Ernährung mit Rezepten, Einkaufsliste und Mahlzeiten, die man einfach beschreibt statt wiegt, Schlaf und Readiness, Krankheitspause mit langsamem Wiedereinstieg, Auswertungen. Ohne Konto und ohne Server, alle Berechnungen laufen auf dem Gerät.
 
 **App öffnen:** https://benshtl.github.io/vitalis/
 
@@ -29,6 +29,18 @@ Er enthält das eigene Profil gepackt als Text, ohne den Chat mit dem Coach. Bei
 
 Vor der Übernahme zeigt eine Vorschau, was sich ändert, danach lässt sich der Schritt rückgängig machen. Der Code enthält persönliche Daten und gehört nicht in fremde Hände.
 
+## Meine Ausrüstung
+
+Unter *Training → Ausrüstung auswählen* tippt man an, was man nutzen kann: Rad, Rollentrainer, Ergometer, Laufband, Crosstrainer, Rudergerät, Schwimmbad und zwölf Kraftgeräte. Geräte können ein Datum haben („kommt später“), Fahrten draußen eine Saison.
+
+- Der Plan legt eine Einheit nur dorthin, wo sie möglich ist: draußen bei Tageslicht, sonst auf der Rolle oder dem Ergometer.
+- Fehlt etwas, sucht VITALIS erst einen anderen Termin und dann Ersatz, zum Beispiel einen kurzen Lauf, Beinkraft oder Schwimmen. Kommt das Gerät dazu, werden die Originale wieder vorgeschlagen.
+- Krafteinheiten nutzen nur vorhandene Geräte. Für wenig Ausrüstung gibt es Varianten mit Band, Kettlebell oder Körpergewicht.
+- Vor dem Übernehmen zeigt eine Vorschau jede Änderung zum Abwählen. Danach lässt sich alles in einem Schritt rückgängig machen.
+- Ohne Auswahl plant VITALIS wie vorher.
+
+Regeln und Ersatz stehen in `src/js/engine-kit.js`, die Seite in `kit.js`, die Piktogramme in `kit-art.js`. `node test/geraete.cjs` prüft das mit vielen zufälligen Profilen.
+
 ## Mahlzeit beschreiben
 
 Im Tagebuch genügt ein Satz wie „2 Gänsekeulen mit 3 grünen Klößen und Bratensoße“. VITALIS schätzt Mengen und Nährwerte und trägt sie ein, danach lassen sich Portion und Bestandteile anpassen.
@@ -51,7 +63,7 @@ Die Speisenliste steht in `tools/gerichte.txt`, die verwendeten Nährwerte in `t
 ```bash
 npm install
 npm run build   # baut die Web-App aus src/ nach docs/
-npm test        # Zeitlogik, Planung über viele Tage, Krankheitspause, Sicherungscode, Schätzung aus Text
+npm test        # Zeitlogik, Planung über viele Tage, Krankheitspause, Ausrüstung, Sicherungscode, Schätzung aus Text
 npm start       # docs/ lokal ansehen
 ```
 
@@ -61,9 +73,10 @@ GitHub Pages: *Settings → Pages → Deploy from a branch → main, Ordner /doc
 
 - `src/` – die App: klassische Skripte ohne Bauschritt, React und htm. Die Fassung in Claude läuft direkt aus diesem Ordner.
   - `look.js` – stellt vor dem ersten Bild das gewählte Farbschema ein. Die Farben selbst stehen am Anfang von `css/app.css`.
-  - `core.js`, `engine-time.js`, `engine-plan.js`, `engine-body.js`, `engine-ill.js` – Datum und Dienste, Trainingsplanung, Belastung und Energie, Krankheitspause.
+  - `core.js`, `engine-time.js`, `engine-plan.js`, `engine-kit.js`, `engine-body.js`, `engine-ill.js` – Datum und Dienste, Trainingsplanung, Ausrüstung und Ersatz, Belastung und Energie, Krankheitspause.
   - `store.js` – Datenbestand, Speicherung, Navigation. `transfer.js` – Sicherungscode. `widgets.js` – Tagesplan für das iPhone-Widget.
   - `home.js`, `training.js`, `live.js`, `calendar.js`, `nutrition.js`, `recovery.js`, `insights.js`, `coach.js`, `profile.js`, `onboarding.js` – die Bereiche.
+  - `kit.js`, `kit-art.js` – Meine Ausrüstung: Auswahl, Vorschau der Planänderungen, eigene Piktogramme.
   - `describe.js`, `engine-food.js`, `dishes.js` – Mahlzeit beschreiben: Eingabe und Ergebnis, Erkennung, Speisen mit Richtwerten.
   - `foods.js`, `recipes.js`, `exercises.js`, `figures.js`, `art.js` – Inhalte und eigene Zeichnungen.
   - `dienstplan.md`, `widget.md` – Abläufe für Claude im Chat, nur für die Fassung in Claude.

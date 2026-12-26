@@ -274,11 +274,26 @@
         both = [a, D.add(a, 1)].filter(d => d < k.c.end),
         C = both.filter(d => days.includes(d));
       if (!C.length || [...others, ...out].some(s => s.ramp && both.includes(s.date) && s.status !== 'skipped')) continue;
-      const step = V.illOn(st, C[0]).step || 1,
-        arch = step === 3 && (['muscle', 'strength'].includes(f) || (f === 'fitness' && has('strength'))) ? 'str_full' : base[(j / 2) % base.length],
-        T = V.arch(arch),
-        dur = Math.min(V.RAMP[step - 1], T.max),
-        b = V.bestSlot(st, { arch, dur, min: 15, prio: 1, key: false, int: 'easy', sport: T.sport, grp: T.grp, long: false }, C, [...others, ...out]);
+      const step = V.illOn(st, C[0]).step || 1;
+      let arch =
+        step === 3 && (['muscle', 'strength'].includes(f) || (f === 'fitness' && has('strength'))) ? 'str_full' : base[(j / 2) % base.length];
+      /* Fehlt für die Einheit ein Gerät oder Tageslicht, folgt die nächste passende. Gehen geht immer. */
+      const O = st.profile.equip ? [arch, ...base, 'cardio'].filter((x, i, a) => a.indexOf(x) === i) : [arch];
+      let b = null,
+        T = null;
+      for (const x of O) {
+        T = V.arch(x);
+        b = V.bestSlot(
+          st,
+          { arch: x, dur: Math.min(V.RAMP[step - 1], T.max), min: 15, prio: 1, key: false, int: 'easy', sport: T.sport, grp: T.grp, long: false },
+          C,
+          [...others, ...out],
+        );
+        if (b) {
+          arch = x;
+          break;
+        }
+      }
       if (!b) continue;
       const q = V.illOn(st, b.date).step || step;
       out.push(

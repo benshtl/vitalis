@@ -169,6 +169,7 @@
       <${Item} icon="target" t="Ziele" s=${[g.primary, ...g.secondary].filter(Boolean).map(V.goalName).join(', ') || 'Noch keine'} chev onClick=${() => nav.push('edit', { sec: 'goals' })}/>
       <${Item} icon="trophy" t="Wettkämpfe" s=${ev.length ? ev.map(e => e.name).join(', ') : 'Keine geplant'} chev onClick=${() => nav.push('events')}/>
       <${Item} icon="run" t="Sportarten und Leistung" s=${p.sports.map(x => (V.SPORT_CHOICES.find(c => c[0] === x) || [, x])[1]).join(', ') || 'Noch keine'} chev onClick=${() => nav.push('edit', { sec: 'sport' })}/>
+      <${Item} icon="strength" t="Ausrüstung" s=${V.kitText(p)} chev onClick=${() => nav.push('kit')}/>
       <${Item} icon="clock" t="Trainingszeit und Schlaf" s=${`${F.n(p.avail.hours, 1)} h pro Woche an ${p.avail.days.filter(d => d.on).length} Tagen`} chev onClick=${() => nav.push('edit', { sec: 'time' })}/>
       <${Item} icon="food" t="Ernährung" s=${[V.DIETS[p.diet.style], ...p.diet.allergies.map(a => 'ohne ' + V.ALLERGENS[a])].join(', ')} chev onClick=${() => nav.push('edit', { sec: 'food' })}/>
       <${Item} icon="flame" t="Energie- und Makroziele" s=${p.targets && p.targets.on ? 'Eigene Zielwerte aktiv' : 'Täglich berechnet'} chev onClick=${() => nav.sheet('targets', { d: D.today() })}/></div></section>
@@ -536,6 +537,16 @@
       [
         ['Tapering, Bosquet et al. 2007', 'https://pubmed.ncbi.nlm.nih.gov/17762369/'],
         ['Trainingsvolumen Kraft', 'https://pubmed.ncbi.nlm.nih.gov/35291645/'],
+      ],
+    ],
+    [
+      'Ausrüstung',
+      'Fahrten draußen liegen zwischen Sonnenaufgang und Sonnenuntergang, geschätzt für Mitteleuropa. Fehlt ein Gerät, sucht VITALIS erst einen anderen Termin, dann Ersatz: ähnliche Geräte, Laufen, Beinkraft oder Schwimmen. Laufen überträgt sich am ehesten auf andere Ausdauersportarten, Schwimmen kaum, und kein Ersatz erreicht das eigentliche Training. Pro Woche kommt höchstens ein kurzer Lauf dazu, nie länger als dein längster der letzten 30 Tage. Die Reihenfolge, die Dauer und höchstens zwei Stunden auf der Rolle sind eigene Festlegungen.',
+      [
+        ['Übertrag zwischen Sportarten', 'https://pubmed.ncbi.nlm.nih.gov/7871294/'],
+        ['Krafttraining und Radfahren', 'https://pubmed.ncbi.nlm.nih.gov/23914932/'],
+        ['Einzelne lange Läufe 2025', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110'],
+        ['Form halten mit weniger Training', 'https://pubmed.ncbi.nlm.nih.gov/33629972/'],
       ],
     ],
     [

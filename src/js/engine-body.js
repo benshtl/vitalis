@@ -617,6 +617,9 @@
           r: T.lo,
           why: `Aus deiner Bestleistung von ${V.U.kg(max)} abgeleitet, bewusst vorsichtig`,
         };
+      const own = ex.gear.filter(g => V.gearOf(st.profile).includes(g));
+      if (ex.gear.includes('band') && own.every(g => g === 'band'))
+        return { w: 0, r: T.lo, why: `Nimm ein Band, mit dem du ${T.hi} Wiederholungen schaffst und noch ${T.rir} in Reserve hast` };
       if (!ex.gear.some(g => ['barbell', 'dumbbell', 'kettlebell', 'cable', 'machine', 'ball', 'sled'].includes(g)))
         return {
           w: 0,
@@ -935,7 +938,7 @@
         'shift',
         95,
         'calx',
-        `${cf.length} ${cf.length === 1 ? 'Einheit passt' : 'Einheiten passen'} nicht mehr zu deinem Kalender.`,
+        `${cf.length} ${cf.length === 1 ? 'Einheit passt' : 'Einheiten passen'} nicht mehr zu ${cf.every(x => x.kit) ? 'deiner Ausrüstung' : 'deinem Kalender'}.`,
         `${cf[0].title}: ${cf[0].reason}`,
         { t: 'Vorschlag ansehen', go: 'replan' },
       );

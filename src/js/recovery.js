@@ -186,14 +186,22 @@
     return html`<div class="col g24"><button type="button" class="card lime col g12" onClick=${() => nav.push('routine', { id: s.id })}><span class="sm mu">Empfehlung für heute</span><span class="h1">${s.name}</span><span class="mu">${s.min} min. ${s.why}.</span><span class="row g4">${s.steps.slice(0, 5).map((x, k) => html`<span key=${k} style=${{ width: 54, height: 54, borderRadius: 13, background: 'var(--hfig)', overflow: 'hidden' }}><${ui.Fig} id=${x[0]} class="fgw nobg"/></span>`)}</span></button>
     ${Object.entries(V.ROUTINE_CATS).map(([c, [n, ic]]) => html`<section key=${c} class="col g12"><${Head} t=${n}/><div class="card ls">${V.ROUTINES.filter(r => r.cat === c).map(r => html`<${Item} key=${r.id} icon=${ic} t=${r.name} s=${`${r.min} min. ${r.why}`} chev onClick=${() => nav.push('routine', { id: r.id })}/>`)}</div></section>`)}
     <section class="col g12"><${Head} t="Atemübungen"/><div class="card ls">${V.BREATH.map(b => html`<${Item} key=${b.id} icon="lungs" tone="c-blue" t=${b.name} s=${`${b.min} min. ${b.why}`} chev onClick=${() => nav.push('breath', { id: b.id })}/>`)}</div></section>
-    <section class="col g12"><${Head} t="Aktive Erholung"/><div class="card ls"><${Item} icon="walk" t="Spaziergang, 30 min" s="Lockert ohne zusätzliche Belastung" onClick=${() => nav.sheet('logForm', {})} chev/><${Item} icon="bike" t="Locker rollen, 40 min" s="Zone 1, kaum Druck auf dem Pedal" chev onClick=${() => {
-      const b = V.bestSlot(st, { arch: 'bike_easy', dur: 40, min: 40, prio: 3, int: 'easy', sport: 'bike' }, D.range(D.today(), 3), st.plan.sessions);
-      if (!b) return V.toast('In den nächsten Tagen ist kein Fenster frei');
-      V.act.apply(
-        [{ a: 'add', arch: 'bike_easy', date: b.date, start: b.start, dur: 40, title: 'Lockere Erholungsfahrt', why: ['Aktive Erholung'] }],
-        `Eingeplant: ${F.wdm(b.date)}, ${b.start} Uhr`,
-      );
-    }}/></div></section></div>`;
+    <section class="col g12"><${Head} t="Aktive Erholung"/><div class="card ls"><${Item} icon="walk" t="Spaziergang, 30 min" s="Lockert ohne zusätzliche Belastung" onClick=${() => nav.sheet('logForm', {})} chev/>${
+      D.range(D.today(), 3).some(d => (k => !k || k.out || k.trainer || k.ergo)(V.kit(st, d))) &&
+      html`<${Item} icon="bike" t="Locker rollen, 40 min" s="Zone 1, kaum Druck auf dem Pedal" chev onClick=${() => {
+        const b = V.bestSlot(
+          st,
+          { arch: 'bike_easy', dur: 40, min: 40, prio: 3, int: 'easy', sport: 'bike' },
+          D.range(D.today(), 3),
+          st.plan.sessions,
+        );
+        if (!b) return V.toast('In den nächsten Tagen ist kein Fenster frei');
+        V.act.apply(
+          [{ a: 'add', arch: 'bike_easy', date: b.date, start: b.start, dur: 40, title: 'Lockere Erholungsfahrt', why: ['Aktive Erholung'] }],
+          `Eingeplant: ${F.wdm(b.date)}, ${b.start} Uhr`,
+        );
+      }}/>`
+    }</div></section></div>`;
   };
   /* Ablauf einer Routine in Zeitabschnitte auflösen */
   const expand = r =>

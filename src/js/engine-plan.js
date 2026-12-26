@@ -118,7 +118,7 @@
     run_int: A('run', 'Intervalle', 'hard', 8, 40, 75, 'Verbessert die maximale Sauerstoffaufnahme.'),
     run_strides: A('run', 'Dauerlauf mit Steigerungen', 'easy', 4, 30, 65, 'Locker laufen, dazu kurze Steigerungen für die Technik.'),
     run_race: A('run', 'Lauf im Renntempo', 'mod', 6, 35, 90, 'Gewöhnt Kopf und Beine an das Wettkampftempo.'),
-    bike_easy: A('bike', 'Lockere Ausfahrt', 'easy', 3, 40, 120, 'Ruhiges Rollen in Zone 2, gelenkschonend.'),
+    bike_easy: A('bike', 'Lockere Radeinheit', 'easy', 3, 40, 120, 'Ruhiges Rollen in Zone 2, gelenkschonend.'),
     bike_long: A('bike', 'Lange Radeinheit', 'mod', 4, 75, 300, 'Schlüsseleinheit für die längste Teildisziplin.', { long: 1 }),
     bike_sweet: A('bike', 'Sweetspot-Intervalle', 'hard', 6, 45, 100, 'Viel Wirkung knapp unter der Schwelle bei überschaubarer Ermüdung.'),
     bike_vo2: A('bike', 'VO₂max-Intervalle Rad', 'hard', 8, 45, 80, 'Kurze, harte Abschnitte für die maximale Ausdauerleistung.'),
@@ -143,6 +143,7 @@
     hyrox_station: A('hyrox', 'Stationskraft', 'mod', 7, 40, 75, 'Kraftausdauer an den typischen Stationen.', { grp: 'full' }),
     hiit: A('hiit', 'HIIT-Zirkel', 'hard', 8, 18, 40, 'Hohe Intensität in kurzer Zeit.'),
     cardio: A('other', 'Lockeres Ausdauertraining', 'easy', 3, 25, 70, 'Zügiges Gehen, Crosstrainer oder Rad in ruhigem Tempo.'),
+    cardio_int: A('other', 'Ausdauer-Intervalle', 'hard', 7, 35, 60, 'Zügige Abschnitte auf Crosstrainer, Rudergerät oder Ergometer.'),
     team: A('team', 'Teamsport', 'hard', 7, 60, 120, 'Training oder Spiel mit der Mannschaft.'),
     mob: A('mobility', 'Mobility', 'easy', 2, 10, 30, 'Beweglichkeit für Hüfte, Rücken und Schultern.'),
     race: A('race', 'Wettkampf', 'hard', 9, 20, 900, 'Dein Wettkampftag.'),
@@ -203,6 +204,8 @@
         return ints(dur < 60 ? 10 : 15, 4, 4, 'Sweetspot, 88–93\u00a0% FTP', 'locker kurbeln', 12, 6, 4);
       case 'bike_vo2':
         return ints(3, 3, 5, '3 min hart', 'locker kurbeln', 14, 8, 7);
+      case 'cardio_int':
+        return ints(4, 3, 4, '4 min zügig', 'locker', 9, 5, 6);
       case 'bike_race':
         return ints(dur > 150 ? 35 : 20, 5, 3, 'Renntempo, 75–80\u00a0% FTP', 'locker', 20, 10, 5);
       case 'swim_tech': {
@@ -244,15 +247,17 @@
         ];
       }
       case 'hyrox_sim': {
-        const S = [
-            'SkiErg 500 m',
-            'Sled Push 50 m',
-            'Sled Pull 50 m',
+        const G = V.gearOf(st.profile),
+          any = (...x) => x.some(k => G.includes(k)),
+          S = [
+            any('erg') ? 'SkiErg 500 m' : any('band', 'cable') ? 'Zugübung im Stehen 40 Wdh.' : 'Mountain Climber 60 s',
+            any('sled') ? 'Sled Push 50 m' : 'Ausfallschritte im Gehen 50 m',
+            any('sled') ? 'Sled Pull 50 m' : any('dumbbell', 'kettlebell', 'barbell') ? 'Vorgebeugtes Rudern 30 Wdh.' : 'Kniebeugen 40 Wdh.',
             'Burpee Broad Jumps 40 m',
-            'Rudern 500 m',
-            'Farmers Carry 200 m',
-            'Sandbag Lunges 60 m',
-            'Wall Balls 50 Wdh.',
+            any('erg') ? 'Rudern 500 m' : 'Burpees 20 Wdh.',
+            any('dumbbell', 'kettlebell') ? 'Farmers Carry 200 m' : 'Zwei schwere Taschen tragen 200 m',
+            any('dumbbell', 'kettlebell', 'ball') ? 'Ausfallschritte mit Gewicht 60 m' : 'Ausfallschritte 60 m',
+            any('ball') ? 'Wall Balls 50 Wdh.' : any('dumbbell', 'barbell') ? 'Thruster 30 Wdh.' : 'Kniebeugen mit Sprung 30 Wdh.',
           ],
           n = clamp(Math.floor((dur - 14) / 8.5), 3, 8),
           per = Math.max(3, (dur - 14) / n - 3.5);
@@ -264,7 +269,7 @@
       }
       case 'hiit': {
         const n = clamp(Math.floor((dur - 9) / 1), 8, 24),
-          E = ['Burpees', 'Kniebeugen', 'Mountain Climber', 'Seilspringen'];
+          E = ['Burpees', 'Kniebeugen', 'Mountain Climber', 'Seilspringen (auch ohne Seil)'];
         return [
           blk(1, pt(5, 2, 'Aufwärmen')),
           blk(n, pt(0.67, 5, `40 s im Wechsel: ${E.join(', ')}`), pt(0.33, 1, '20 s Pause')),
@@ -289,90 +294,94 @@
   /* ---------- Krafteinheiten: Bewegungsmuster → Übung nach Ausrüstung und Niveau ---------- */
   const SLOT = {
     squat: [
-      ['goblet', 'legpress', 'bwsquat'],
-      ['squat', 'legpress', 'goblet', 'bwsquat'],
-      ['squat', 'frontsquat', 'goblet', 'bwsquat'],
+      ['goblet', 'legpress', 'bandsquat', 'bwsquat'],
+      ['squat', 'legpress', 'goblet', 'bandsquat', 'bwsquat'],
+      ['squat', 'frontsquat', 'goblet', 'bandsquat', 'bwsquat'],
     ],
     squat2: [
-      ['legpress', 'bwsquat'],
-      ['legpress', 'frontsquat', 'goblet', 'bwsquat'],
-      ['frontsquat', 'legpress', 'goblet', 'bwsquat'],
+      ['legpress', 'bandsquat', 'bwsquat', 'wallsit'],
+      ['legpress', 'frontsquat', 'goblet', 'bandsquat', 'bwsquat', 'wallsit'],
+      ['frontsquat', 'legpress', 'goblet', 'bandsquat', 'bwsquat', 'wallsit'],
     ],
     hinge: [
-      ['rdl', 'swing', 'bridge'],
-      ['rdl', 'deadlift', 'swing', 'bridge'],
-      ['deadlift', 'rdl', 'swing', 'bridge'],
+      ['rdl', 'swing', 'bandhinge', 'bridge'],
+      ['rdl', 'deadlift', 'swing', 'bandhinge', 'slbridge', 'bridge'],
+      ['deadlift', 'rdl', 'swing', 'bandhinge', 'slbridge', 'bridge'],
     ],
     hinge2: [
       ['hipthrust', 'bridge'],
-      ['hipthrust', 'swing', 'bridge'],
-      ['hipthrust', 'rdl', 'bridge'],
+      ['hipthrust', 'swing', 'slbridge', 'bridge'],
+      ['hipthrust', 'rdl', 'slbridge', 'bridge'],
     ],
     lunge: [
-      ['lunge', 'stepup', 'bwsquat'],
-      ['split', 'lunge', 'stepup', 'bwsquat'],
-      ['split', 'stepup', 'lunge', 'bwsquat'],
+      ['lunge', 'stepup', 'lungebw', 'bwsquat'],
+      ['split', 'lunge', 'stepup', 'splitbw', 'lungebw', 'bwsquat'],
+      ['split', 'stepup', 'lunge', 'splitbw', 'lungebw', 'bwsquat'],
     ],
     pushh: [
-      ['benchdb', 'chestpress', 'pushup'],
-      ['bench', 'benchdb', 'chestpress', 'pushup'],
-      ['bench', 'benchdb', 'pushup'],
+      ['benchdb', 'chestpress', 'floorpress', 'bandpress', 'pushup'],
+      ['bench', 'benchdb', 'chestpress', 'floorpress', 'pushup'],
+      ['bench', 'benchdb', 'floorpress', 'pushup'],
     ],
     pushh2: [
-      ['chestpress', 'pushup'],
-      ['incline', 'chestpress', 'pushup'],
-      ['incline', 'benchdb', 'pushup'],
+      ['chestpress', 'bandpress', 'pushup', 'pushclose'],
+      ['incline', 'chestpress', 'bandpress', 'pushclose', 'pushup'],
+      ['incline', 'benchdb', 'pushclose', 'bandpress', 'pushup'],
     ],
     pushv: [
-      ['ohpdb', 'pushup'],
-      ['ohpdb', 'ohp', 'pushup'],
-      ['ohp', 'ohpdb', 'pushup'],
+      ['ohpdb', 'bandohp', 'kbpress', 'chairdip', 'pushup'],
+      ['ohpdb', 'ohp', 'kbpress', 'bandohp', 'pike', 'pushup'],
+      ['ohp', 'ohpdb', 'kbpress', 'pike', 'bandohp', 'pushup'],
     ],
     pullh: [
-      ['rowcable', 'rowdb', 'invrow', 'birddog'],
-      ['rowdb', 'row', 'rowcable', 'invrow', 'birddog'],
-      ['row', 'rowcable', 'rowdb', 'invrow', 'birddog'],
+      ['rowcable', 'rowdb', 'rowfree', 'bandrow', 'invrow', 'tablerow', 'birddog'],
+      ['rowdb', 'row', 'rowcable', 'rowfree', 'bandrow', 'invrow', 'tablerow', 'birddog'],
+      ['row', 'rowcable', 'rowdb', 'rowfree', 'invrow', 'bandrow', 'tablerow', 'birddog'],
     ],
     pullv: [
-      ['pulldown', 'invrow', 'rowdb', 'birddog'],
-      ['pullup', 'pulldown', 'invrow', 'rowdb', 'birddog'],
-      ['pullup', 'pulldown', 'rowdb', 'birddog'],
+      ['pulldown', 'bandpull', 'invrow', 'rowdb', 'rowfree', 'tablerow', 'superman', 'birddog'],
+      ['pullup', 'pulldown', 'bandpull', 'invrow', 'rowdb', 'rowfree', 'tablerow', 'superman', 'birddog'],
+      ['pullup', 'pulldown', 'bandpull', 'rowdb', 'rowfree', 'tablerow', 'superman', 'birddog'],
     ],
     delt: [
-      ['lateral', 'pushup'],
-      ['lateral', 'pushup'],
-      ['lateral', 'pushup'],
+      ['lateral', 'bandlat', 'chairdip', 'pike', 'pushup'],
+      ['lateral', 'bandlat', 'pike', 'pushup'],
+      ['lateral', 'bandlat', 'pike', 'pushup'],
     ],
     rear: [
-      ['facepull', 'revfly', 'birddog'],
-      ['facepull', 'revfly', 'birddog'],
-      ['facepull', 'revfly', 'birddog'],
+      ['facepull', 'revfly', 'superman', 'birddog'],
+      ['facepull', 'revfly', 'superman', 'birddog'],
+      ['facepull', 'revfly', 'superman', 'birddog'],
     ],
     bi: [
-      ['curl', 'invrow'],
-      ['curl', 'hammer', 'invrow'],
-      ['hammer', 'curl', 'invrow'],
+      ['curl', 'bandcurl', 'invrow', 'tablerow'],
+      ['curl', 'hammer', 'bandcurl', 'invrow', 'tablerow'],
+      ['hammer', 'curl', 'bandcurl', 'invrow', 'tablerow'],
     ],
     tri: [
-      ['pushdown', 'dip', 'pushup'],
-      ['pushdown', 'skull', 'dip', 'pushup'],
-      ['skull', 'pushdown', 'dip', 'pushup'],
+      ['pushdown', 'dip', 'chairdip', 'pushup'],
+      ['pushdown', 'skull', 'dip', 'pushclose', 'chairdip'],
+      ['skull', 'pushdown', 'dip', 'pushclose', 'chairdip'],
     ],
     ham: [
-      ['legcurl', 'bridge'],
-      ['legcurl', 'rdl', 'bridge'],
-      ['legcurl', 'rdl', 'bridge'],
+      ['legcurl', 'bandhinge', 'bridge', 'revplank'],
+      ['legcurl', 'rdl', 'bandhinge', 'slbridge', 'bridge', 'revplank'],
+      ['legcurl', 'rdl', 'bandhinge', 'slbridge', 'bridge', 'revplank'],
     ],
-    calf: [['calf'], ['calf'], ['calf']],
+    calf: [
+      ['calf', 'calfbw'],
+      ['calf', 'calfbw'],
+      ['calf', 'calfbw'],
+    ],
     quad: [
-      ['legext', 'lunge', 'bwsquat'],
-      ['legext', 'lunge', 'bwsquat'],
-      ['legext', 'lunge', 'bwsquat'],
+      ['legext', 'lunge', 'lungebw', 'wallsit', 'bwsquat'],
+      ['legext', 'lunge', 'lungebw', 'wallsit', 'bwsquat'],
+      ['legext', 'lunge', 'lungebw', 'wallsit', 'bwsquat'],
     ],
     fly: [
-      ['fly', 'pushup'],
-      ['fly', 'pushup'],
-      ['fly', 'pushup'],
+      ['fly', 'bandpress', 'pushclose', 'pushup'],
+      ['fly', 'bandpress', 'pushclose', 'pushup'],
+      ['fly', 'bandpress', 'pushclose', 'pushup'],
     ],
     core: [
       ['plank', 'deadbug'],
@@ -385,11 +394,11 @@
       ['sideplank', 'deadbug'],
     ],
     core3: [['birddog'], ['birddog'], ['birddog']],
-    glute: [['bridge'], ['hipthrust', 'bridge'], ['hipthrust', 'bridge']],
+    glute: [['bridge'], ['hipthrust', 'slbridge', 'bridge'], ['hipthrust', 'slbridge', 'bridge']],
     sled: [
-      ['sledpush', 'stepup', 'lunge', 'bwsquat'],
-      ['sledpush', 'stepup', 'lunge', 'bwsquat'],
-      ['sledpush', 'stepup', 'lunge', 'bwsquat'],
+      ['sledpush', 'stepup', 'lunge', 'lungebw', 'bwsquat'],
+      ['sledpush', 'stepup', 'lunge', 'lungebw', 'bwsquat'],
+      ['sledpush', 'stepup', 'lunge', 'lungebw', 'bwsquat'],
     ],
     carry: [
       ['carry', 'plank'],
@@ -461,7 +470,7 @@
       W = ['barbell', 'dumbbell', 'kettlebell'];
     if (g.includes('bench')) return S.has('bench') && g.filter(x => W.includes(x)).some(x => S.has(x));
     if (g.includes('box')) return S.has('box');
-    return g.some(x => S.has(x)) || ex.id === 'calf' || ex.id === 'lunge';
+    return g.some(x => S.has(x));
   };
   V.strengthGoal = st => {
     const g = st.profile.goals || {},
@@ -496,7 +505,7 @@
   V.strengthEx = (st, arch, dur, date, deload) => {
     const own = { beginner: 0, mid: 1, adv: 2 }[((st.profile.perf || {}).strength || {}).level],
       lvl = own ?? V.perf(st.profile).L,
-      gear = ((st.profile.perf || {}).strength || {}).gear || ['barbell', 'dumbbell', 'bench', 'cable', 'machine', 'pullbar'],
+      gear = V.gearOf(st.profile),
       sch = SCHEME[V.strengthGoal(st)];
     const v = Math.floor(D.num(D.mon(date)) / 7) % 2,
       slots = (DAYS[arch] || DAYS.str_full)[arch === 'str_full' ? (Math.floor(D.num(date) / 3) + v) % 2 : v],
@@ -913,7 +922,10 @@
       const fq = ((p.perf || {}).strength || {}).freq,
         past = Math.max(0, Math.round(D.diff(D.mon((st.plan || {}).start || wk.mon), wk.mon) / 7)),
         n = Math.min(clamp(Math.round(H / (L ? 1.15 : 1)), 2, Math.min(6, days)), fq == null ? 6 : Math.max(2, fq + 1 + Math.floor(past / 3))), // von der bisherigen Häufigkeit aus steigern
-        S = f.id === 'strength' ? ['str_sq', 'str_bp', 'str_dl', 'str_upper'].slice(0, clamp(n, 3, 4)) : splitFor(n, L);
+        S =
+          f.id === 'strength' && V.gearOf(p).includes('barbell')
+            ? ['str_sq', 'str_bp', 'str_dl', 'str_upper'].slice(0, clamp(n, 3, 4))
+            : splitFor(n, L); // schwere Grundübungen brauchen die Langhantel
       list = S.map((a, i) => [a, 0.85 / S.length, i < 3 ? 1 : 2, i < 3 ? 1 : 0]);
       if (H > 4 && ['run', 'bike', 'swim'].some(x => sp.includes(x)))
         list.push([sp.includes('run') ? 'run_easy' : sp.includes('bike') ? 'bike_easy' : 'swim_tech', 0.12, 4]);
@@ -1014,6 +1026,10 @@
         same = act.filter(s => s.date === d),
         used = sum(same, s => s.dur);
       if (info.cap <= 0 || same.length >= 2 || same.some(s => s.arch === 'race')) continue;
+      const ride = it.sport === 'bike' || it.sport === 'brick',
+        K = opt.nokit ? null : V.kit(st, d), // Ausrüstung an diesem Tag, null ohne Angaben
+        L2 = V.daylight(d),
+        full = K && ride && !K.out ? Math.max(it.min, Math.min(it.dur, V.INDOOR)) : it.dur; // auf der Rolle ist nach zwei Stunden Schluss
       if (same.length && (info.ill || info.back)) continue; // im Wiedereinstieg und in der Woche danach höchstens eine Einheit am Tag
       if (info.fresh && (it.int === 'hard' || it.long)) continue; // die ersten drei Tage nach dem Wiedereinstieg ohne Intensives und Langes
       if (info.ill && (it.int !== 'easy' || it.long || (it.sport === 'strength' && info.ill.step < 3))) continue;
@@ -1029,8 +1045,8 @@
       for (const w of V.openWindows(st, d, act)) {
         if (w.kind === 'duty' && w.kinds.length && !w.kinds.includes(it.sport)) continue;
         const lim = Math.min(info.cap - used, w.kind === 'duty' ? w.max : 999, w.e - w.s);
-        for (const k of it.min >= it.dur ? [1] : [1, 0.85, 0.7, 0.55, 0.4]) {
-          const dur = Math.max(it.min, round(it.dur * k, 5));
+        for (const k of it.min >= full ? [1] : [1, 0.85, 0.7, 0.55, 0.4]) {
+          const dur = Math.max(it.min, round(full * k, 5));
           if (dur > lim) continue;
           const cand = new Set([q15(w.s)]);
           for (const x of pref) cand.add(abs(d, ANCH[x]));
@@ -1039,16 +1055,23 @@
             cand.add(abs(d, 540));
           }
           if (info.startsNight || info.late) cand.add(Math.max(q15(w.s), q15(w.s + 30)));
+          if (opt.keep && opt.keep.date === d) cand.add(abs(d, hm(opt.keep.start)));
+          if (K && ride && K.out) for (const x of [L2.rise - 15, L2.set - dur]) cand.add(q15(abs(d, x))); // früheste und späteste Fahrt bei Tageslicht
           for (const s of cand) {
             if (s < w.s || s + dur > w.e || (!opt.anytime && d === D.today() && s < nowA + 20)) continue;
             const m = s - abs(d, 0);
             if (it.sport === 'swim' && (m < 390 || m + dur > 1290)) continue;
+            const at = K && V.where(K, it.sport, it.int, m, dur, w, L2);
+            if (K && (!at || (it.dev && !K[it.dev]))) continue; // Gerät, Licht oder Wasser fehlt
             let sc = 100;
             const why = [],
               hard = it.int === 'hard';
-            const cut = 1 - dur / it.dur;
+            const cut = 1 - dur / full;
             sc -= cut * (it.key ? 70 : 55);
             if (cut > 0.05) why.push(`auf ${dur} min gekürzt, mehr gibt der Tag nicht her`);
+            else if (full < it.dur) why.push('drinnen höchstens zwei Stunden am Stück');
+            if (at && at.dim) why.push(`${V.LOC[at.loc][0]}, weil es dann dunkel ist`);
+            if (at && it.long && at.loc !== 'out' && ride) sc -= 6; // lange Fahrten lieber draußen
             if (pref.length) sc += pref.some(x => m >= PREF[x][0] && m < PREF[x][1]) ? 9 : -4;
             if (info.endsNight) {
               sc -= hard ? 70 : it.int === 'mod' ? 19 : 5;
@@ -1076,6 +1099,16 @@
               if (it.sport === 'mobility' || same.some(x => x.sport === 'mobility')) sc += 11;
               if (it.sport === 'swim' || same.some(x => x.sport === 'swim')) sc += 5;
             }
+            /* Beinkraft als Ersatz: nicht am Tag eines langen oder intensiven Laufs, nicht am Vortag und nicht direkt neben anderer Beinkraft */
+            if (
+              it.sub &&
+              it.grp === 'lower' &&
+              [...same, ...near].some(x =>
+                x.sport === 'run' ? x.date >= d && (x.long || x.int === 'hard') : x.sport === 'strength' && ['full', 'lower'].includes(x.grp),
+              )
+            )
+              sc -= 60;
+            if (it.sub && it.sport === 'run' && near.some(x => x.sport === 'run')) sc -= 30; // Zusatzlauf möglichst mit einem lauffreien Tag Abstand
             for (const x of near) {
               if (x.sport === it.sport)
                 sc -=
@@ -1104,8 +1137,7 @@
                 why.push('freier Tag mit genug Zeit');
               }
             }
-            if ((it.sport === 'bike' || it.sport === 'brick') && !indoor) {
-              const L2 = V.daylight(d);
+            if (ride && (at ? at.dark : !indoor)) {
               if (m + dur > L2.set + 15 || m < L2.rise - 15) {
                 sc -= it.long ? 26 : 15;
                 why.push(`teils im Dunkeln (Sonnenuntergang ${V.mh(L2.set)}), Licht einplanen`);
@@ -1124,6 +1156,7 @@
             if (!same.length && streak >= 6) sc -= 14 + 9 * (streak - 6);
             sc -= used / 12;
             if (opt.near) sc -= Math.abs(D.diff(opt.near, d)) * 5;
+            if (opt.keep && opt.keep.date === d && s === abs(d, hm(opt.keep.start))) sc += 8; // Ersatz möglichst zur gewohnten Zeit
             if (opt.avoid && opt.avoid.includes(d)) sc -= 200;
             const r = { date: d, start: V.mh(s), dur, score: Math.round(sc), why: [...new Set(why)].slice(0, 3) };
             if (opt.all) all.push(r);
@@ -1152,6 +1185,8 @@
       sport: s.sport || T.sport,
       grp: T.grp,
       long: !!T.long,
+      ...(s.dev ? { dev: s.dev } : {}),
+      ...(s.sub ? { sub: true } : {}),
     };
   };
   const mk = (it, b, src = 'auto') => {
@@ -1182,7 +1217,7 @@
     return { ...mk({ arch, int: T.int, prio: 3 }, { date, start, dur, why: [] }, src), ...x };
   };
 
-  const EASY = { run: 'run_easy', bike: 'bike_easy', swim: 'swim_tech' };
+  const EASY = { run: 'run_easy', bike: 'bike_easy', swim: 'swim_tech', other: 'cardio' };
   const place = (st, items, days, fixed, opt) => {
     const out = [],
       dropped = [],
@@ -1199,13 +1234,24 @@
         ...mk(n, b),
         _it: n,
         _sc: b.score,
-        _alt: `statt ${V.arch(it.arch).t}, ${fresh ? 'nach der Krankheit vorerst nur locker' : 'für intensives Training fehlt diese Woche ein erholter Tag'}`,
+        _alt: [
+          `statt ${V.arch(it.arch).t}, ${fresh ? 'nach der Krankheit vorerst nur locker' : 'für intensives Training fehlt diese Woche ein erholter Tag'}`,
+        ],
       });
       return true;
     };
+    /* Rad und Schwimmen: Ginge es mit passender Ausrüstung, fehlt nur ein Gerät, Tageslicht oder ein Bad */
+    const gone = [],
+      lacks = (it, ok) => {
+        if (!st.profile.equip || !['bike', 'brick', 'swim'].includes(it.sport) || !days.length) return false;
+        const b = V.bestSlot(st, it, days, [...fixed, ...out], { ...opt, nokit: true });
+        return !!b && b.score > ok;
+      };
     for (const it of items.slice().sort((a, b) => a.prio - b.prio || b.dur - a.dur)) {
-      const b = V.bestSlot(st, it, days, [...fixed, ...out], opt);
-      if (b && b.score > (it.key ? 12 : 34)) out.push({ ...mk(it, b), _it: it, _sc: b.score });
+      const b = V.bestSlot(st, it, days, [...fixed, ...out], opt),
+        ok = it.key ? 12 : 34;
+      if (b && b.score > ok) out.push({ ...mk(it, b), _it: it, _sc: b.score });
+      else if (lacks(it, ok)) gone.push(it);
       else if (!easier(it))
         dropped.push({
           ...it,
@@ -1217,13 +1263,21 @@
               : 'Erholung geht vor, der Tag wäre überladen',
         });
     }
+    /* Ersatz erst, wenn alles andere liegt. Er bekommt die übrigen Fenster und richtet sich nach dem, was die Woche schon enthält. */
+    for (const it of gone.sort(V.hotFirst)) {
+      const T = V.arch(it.arch),
+        c = V.kitCause(st, it.sport, days[0], null, it.dur),
+        q = V.standIn(st, it, [...fixed, ...out], days, opt);
+      if (q) out.push({ ...mk(q.it, q.b), ...q.x, _it: q.it, _sc: q.b.score, _alt: [`Ersatz für „${T.t}“: ${c.text}`, q.why] });
+      else dropped.push({ ...it, title: T.t, why: c.text });
+    }
     for (let r = 0; r < 2; r++)
       for (let i = 0; i < out.length; i++) {
         const s = out[i],
           b = V.bestSlot(st, s._it, days, [...fixed, ...out.filter(x => x !== s)], opt);
         if (b && b.score > s._sc + 2) out[i] = { ...s, date: b.date, start: b.start, dur: b.dur, why: b.why, _sc: b.score };
       }
-    return { out: out.map(({ _it, _sc, _alt, ...s }) => (_alt ? { ...s, why: [_alt, ...s.why].slice(0, 3) } : s)), dropped };
+    return { out: out.map(({ _it, _sc, _alt, ...s }) => (_alt ? { ...s, why: [..._alt, ...s.why].slice(0, 3) } : s)), dropped };
   };
   /** Plant ganze Wochen. Erledigte, eigene und feste Einheiten bleiben unverändert. */
   V.generate = (st, from = D.today(), weeks = 4, opt = {}) => {
@@ -1248,8 +1302,9 @@
       const inWk = [...keep, ...res].filter(s => D.mon(s.date) === mon && s.status !== 'skipped');
       let items = V.blueprint(st, wk);
       for (const s of inWk) {
-        const k = items.findIndex(x => x.arch === s.arch);
-        const k2 = k >= 0 ? k : items.findIndex(x => x.sport === s.sport && s.status === 'done');
+        const a = s.sub ? s.sub.arch : s.arch, // eine Ersatzeinheit steht für das Original
+          k = items.findIndex(x => x.arch === a),
+          k2 = k >= 0 ? k : items.findIndex(x => x.sport === s.sport && s.status === 'done');
         if (k2 >= 0) items.splice(k2, 1);
       }
       if (days.length < 6)
@@ -1292,7 +1347,7 @@
         .sort((a, b) => (b.s.key ? 1 : 0) - (a.s.key ? 1 : 0) || (a.s.prio || 3) - (b.s.prio || 3));
     let work = st.plan.sessions.slice();
     const out = [];
-    for (const { s, c } of bad) {
+    for (const { s, c } of bad.filter(x => !x.c.kit)) {
       const rest = work.filter(x => x.id !== s.id),
         mon = D.mon(s.date),
         dd = D.range(mon, 7).filter(d => d >= from),
@@ -1342,7 +1397,8 @@
         });
       }
     }
-    return out;
+    const kit = bad.filter(x => x.c.kit); // fehlt ein Gerät oder Tageslicht, gibt es Ersatz (engine-kit.js)
+    return kit.length ? [...out, ...V.kitRepair(st, kit, from, work)] : out;
   };
   /** Ausgefallene Einheiten: nur Schlüsseleinheiten werden nachgeholt, und nur wenn es die Belastung zulässt */
   V.missed = (st, today = D.today()) =>

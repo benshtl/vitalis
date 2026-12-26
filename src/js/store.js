@@ -770,12 +770,14 @@
       nav.sheet('replan', { list: after, title: 'Dein Dienstplan hat sich geändert' });
     }
   };
-  /** Wendet bestätigte Vorschläge an. Liefert Klartext, was geändert wurde. */
-  act.apply = (list, label = 'Plan angepasst') => {
+  /** Wendet bestätigte Vorschläge an. Liefert Klartext, was geändert wurde.
+      pre: weitere Änderung im selben Schritt, { keys, fn }, damit ein Rückgängig beides zurücknimmt */
+  act.apply = (list, label = 'Plan angepasst', pre = null) => {
     const msg = [];
     V.mut(
-      ['plan', 'mealplan', 'shop', 'food'],
+      ['plan', 'mealplan', 'shop', 'food', ...(pre ? pre.keys : [])],
       n => {
+        if (pre) pre.fn(n);
         for (const x of list) {
           const s = x.id && n.plan.sessions.find(q => q.id === x.id);
           if (x.a === 'move' && s) {
@@ -787,6 +789,8 @@
               why: x.why && x.why.length ? x.why : s.why,
               moved: (s.moved || 0) + 1,
             });
+            delete s.kitOk;
+            if (x.own && V.kitIssue({ ...st, profile: n.profile }, s)) s.kitOk = true; // selbst so gewählt, dann nicht mehr anmahnen
             msg.push(`${s.title} auf ${V.F.wdm(x.date)}, ${x.start}`);
           } else if (x.a === 'update' && s) {
             for (const k of ['dur', 'start', 'title', 'int', 'rpe', 'note', 'steps', 'ex']) if (x[k] != null) s[k] = x[k];
@@ -794,24 +798,31 @@
             if (x.dur && !x.ex && s.ex)
               s.ex = s.ex.slice(0, Math.max(2, Math.round(s.ex.length * Math.min(1, x.dur / (x.from ? x.from.dur : s.dur)))));
             s.src = 'user';
-            msg.push(`${s.title}: ${s.dur} min`);
+            msg.push(x.ex ? `${s.title}: Übungen angepasst` : `${s.title}: ${s.dur} min`);
           } else if (x.a === 'swap' && s) {
             const T = V.arch(x.arch);
             Object.assign(s, {
               arch: x.arch,
               sport: T.sport,
-              title: T.t,
+              title: x.name || T.t,
               int: T.int,
               rpe: T.rpe,
               grp: T.grp,
               long: !!T.long,
               dur: x.dur || Math.min(s.dur, T.max),
-              why: x.why || [],
-              src: 'user',
+              why: [x.note, ...(x.why || [])].filter(Boolean),
+              src: s.src === 'user' ? 'user' : x.src || 'user',
+              ...(x.date ? { date: x.date, start: x.start } : {}),
+              ...(x.key == null ? {} : { key: x.key, prio: x.prio }),
             });
-            delete s.steps;
-            delete s.ex;
-            msg.push(`Neu: ${T.t}, ${s.dur} min`);
+            for (const k of ['steps', 'ex', 'sub', 'dev', 'kitOk']) delete s[k];
+            /* Ersatz für fehlende Ausrüstung merkt sich das Original, damit es zurückkommen kann */
+            if (x.sub) s.sub = x.sub;
+            if (x.dev) s.dev = x.dev;
+            msg.push(`Neu: ${s.title}, ${s.dur} min`);
+          } else if (x.a === 'drop' && s && x.del) {
+            n.plan.sessions = n.plan.sessions.filter(q => q !== s);
+            msg.push(`${s.title} entfällt`);
           } else if (x.a === 'drop' && s) {
             s.status = 'skipped';
             s.skipWhy = x.reason || '';

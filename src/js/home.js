@@ -80,14 +80,15 @@
   V.SessionHero = ({ st, s, when }) => {
     const c = V.content(st, s),
       T = V.arch(s.arch),
-      km = V.estKm(st, s),
+      at = V.locText(st, s),
+      km = V.isBox(st, s) ? null : V.estKm(st, s),
       cf = V.conflict(st, s),
       fu = V.fueling(st, s),
       rt = c.routine,
       late = V.gone(st, s);
     return html`<section class="card lime col g16" style=${{ paddingTop: 20 }}>
     <div class="row sb g8"><span class="row g8 md"><${Icon} n=${late ? 'history' : V.sport(s.sport).icon} s="22"/>${late ? `Geplant für ${s.start} Uhr` : `${when || 'Heute'}, ${s.start} Uhr`}</span>${s.key && !late && html`<span class="pill" style=${{ background: 'color-mix(in srgb,var(--hon) 13%,transparent)', color: 'var(--hon)' }}>Schlüsseleinheit</span>`}</div>
-    <button type="button" class="col g6" onClick=${() => nav.push('session', { id: s.id })}><h2 class="h0" style=${{ hyphens: 'auto' }}>${s.title}</h2><span class="mu md">${F.dur(s.dur)}, ${V.INT[s.int]}${km ? `, etwa ${U.km(km, km < 10 ? 1 : 0)}` : ''}</span></button>
+    <button type="button" class="col g6" onClick=${() => nav.push('session', { id: s.id })}><h2 class="h0" style=${{ hyphens: 'auto' }}>${s.title}</h2><span class="mu md">${F.dur(s.dur)}, ${V.INT[s.int]}${at ? ', ' + at : ''}${km ? `, etwa ${U.km(km, km < 10 ? 1 : 0)}` : ''}</span></button>
     ${c.steps ? html`<${ui.Profile} steps=${c.steps} dark h=${62}/>` : c.ex ? html`<div class="row wrap g6">${c.ex.slice(0, 5).map(e => html`<span key=${e.id} class="pill" style=${{ background: 'color-mix(in srgb,var(--hon) 13%,transparent)', color: 'var(--hon)' }}>${V.exName(e.id)}</span>`)}${c.ex.length > 5 && html`<span class="pill" style=${{ background: 'none', color: 'var(--hon)' }}>+${c.ex.length - 5}</span>`}</div>` : rt ? html`<p class="mu">${rt.steps.length} Übungen, geführt mit Timer.</p>` : null}
     ${late ? html`<p class="mu sm">Schon trainiert? Dann trag die Einheit nach. Sonst such dir einen neuen Termin.</p>` : cf ? html`<p class="row top g8 md"><${Icon} n="alert" s="20"/><span>Diese Einheit ${cf.text}.</span></p>` : html`<p class="mu sm">${T.why}${fu && s.dur >= 90 ? ` Unterwegs ${fu.during.split(' und ')[0]} pro Stunde einplanen.` : ''}</p>`}
     <div class="row g8">${late ? html`<${Btn} k="k" icon="edit" class="f1" onClick=${() => nav.sheet('logForm', { id: s.id })}>Nachtragen<//>` : cf ? html`<${Btn} k="k" class="f1" onClick=${() => nav.sheet('move', { id: s.id })}>Neuen Termin finden<//>` : html`<${Btn} k="k" icon="play" class="f1" onClick=${() => V.startSession(s)}>Starten<//>`}${late ? s.arch !== 'race' && html`<${Btn} k="o" onClick=${() => nav.sheet('move', { id: s.id })}>Verschieben<//>` : html`<${Btn} k="o" onClick=${() => nav.sheet('adjust', { id: s.id })}>Anpassen<//>`}</div>
@@ -102,7 +103,7 @@
       k = V.illNow(st, d);
     if (k && k.c.phase !== 'ramp') return html`<${V.IllCard} st=${st} k=${k}/>`;
     return html`<div class="col g12">${k && html`<${V.IllRow} st=${st}/>`}${S.length > 0 && html`<${V.SessionHero} st=${st} s=${S[0]}/>`}
-    ${S.slice(1).map(s => html`<div key=${s.id} class="card t"><${Item} icon=${V.sport(s.sport).icon} tone=${ui.sportTone(s.sport)} t=${s.title} s=${`${s.start} Uhr, ${F.dur(s.dur)}${V.gone(st, s) ? ', noch offen' : ''}`} chev onClick=${() => nav.push('session', { id: s.id })}/></div>`)}
+    ${S.slice(1).map(s => html`<div key=${s.id} class="card t"><${Item} icon=${V.sport(s.sport).icon} tone=${ui.sportTone(s.sport)} t=${s.title} s=${`${s.start} Uhr, ${F.dur(s.dur)}${V.locText(st, s) ? ', ' + V.locText(st, s) : ''}${V.gone(st, s) ? ', noch offen' : ''}`} chev onClick=${() => nav.push('session', { id: s.id })}/></div>`)}
     ${L.map(l => html`<button key=${l.id} type="button" class="card t row g12" onClick=${() => nav.push('log', { id: l.id })}><span class="ic lime"><${Icon} n="check" w="2.6"/></span><span class="f1 col g2"><span class="md">${l.title} geschafft</span><span class="sm mu">${F.dur(l.dur)}${l.dist ? ', ' + U.km(l.dist) : ''}${l.vol ? ', ' + U.kg(l.vol, 0) + ' Volumen' : ''}, Belastung ${l.load}</span></span><${Icon} n="right" s="18" c="mu2"/></button>`)}
     ${!S.length && !L.length && !st.plan.sessions.some(s => s.status === 'planned' && s.date >= d) && html`<section class="card lime col g16"><div class="col g6"><h2 class="h1">Noch kein Trainingsplan</h2><p class="mu">VITALIS verteilt deine Einheiten auf freie Fenster. Du siehst den Vorschlag, bevor etwas gespeichert wird.</p></div><div class="row g8"><${Btn} k="k" class="f1" icon="wand" onClick=${() => nav.sheet('genPlan')}>Plan erstellen<//><${Btn} k="o" onClick=${() => nav.sheet('addSession', { d })}>Einheit<//></div></section>`}
     ${!S.length && !L.length && st.plan.sessions.some(s => s.status === 'planned' && s.date >= d) && html`<section class="card col g12"><div class="row g12"><span class="ic"><${Icon} n="sofa"/></span><div class="f1 col g2"><h2 class="h3">${i.vacation ? 'Urlaub und kein Training geplant' : 'Heute ist Ruhetag'}</h2><p class="sm mu">Lockere Bewegung oder zehn Minuten Mobility tun trotzdem gut.</p></div></div><div class="row wrap g8"><${Btn} sm icon="mobility" onClick=${() => nav.push('routine', { id: 'mob10' })}>Mobility<//><${Btn} sm icon="plus" onClick=${() => nav.sheet('addSession', { d })}>Einheit hinzufügen<//></div></section>`}
@@ -199,8 +200,9 @@
   V.SRow = ({ st, s, day }) => {
     const cf = V.conflict(st, s),
       dn = s.status === 'done',
-      sk = s.status === 'skipped';
-    return html`<${Item} img=${html`<span class=${V.cx('ic', dn ? 'lime' : ui.sportTone(s.sport))}><${Icon} n=${dn ? 'check' : V.sport(s.sport).icon} s="21"/></span>`} t=${html`<span style=${sk ? { textDecoration: 'line-through', color: 'var(--ink3)' } : null}>${s.title}</span>`} s=${html`${day ? F.rel(s.date) + ', ' : ''}${s.start} Uhr, ${F.dur(s.dur)}${s.key && !dn && !sk ? ', Schlüsseleinheit' : ''}${s.ramp && !dn && !sk ? `, Stufe ${s.ramp} von 3` : ''}${cf ? html`<span class="or"> – ${cf.text}</span>` : ''}${sk ? (s.ill ? ' – pausiert, krank' : ' – ausgelassen') : ''}`} chev onClick=${() => (dn && s.logId ? nav.push('log', { id: s.logId }) : nav.push('session', { id: s.id }))}/>`;
+      sk = s.status === 'skipped',
+      at = V.locText(st, s);
+    return html`<${Item} img=${html`<span class=${V.cx('ic', dn ? 'lime' : ui.sportTone(s.sport))}><${Icon} n=${dn ? 'check' : V.sport(s.sport).icon} s="21"/></span>`} t=${html`<span style=${sk ? { textDecoration: 'line-through', color: 'var(--ink3)' } : null}>${s.title}</span>`} s=${html`${day ? F.rel(s.date) + ', ' : ''}${s.start} Uhr, ${F.dur(s.dur)}${!sk && at ? ', ' + at : ''}${s.key && !dn && !sk ? ', Schlüsseleinheit' : ''}${s.ramp && !dn && !sk ? `, Stufe ${s.ramp} von 3` : ''}${cf ? html`<span class="or"> – ${cf.short || cf.text}</span>` : ''}${sk ? (s.ill ? ' – pausiert, krank' : ' – ausgelassen') : ''}`} chev onClick=${() => (dn && s.logId ? nav.push('log', { id: s.logId }) : nav.push('session', { id: s.id }))}/>`;
   };
 
   /* Eigenes Profil: was noch fehlt */
@@ -208,6 +210,7 @@
     const sv = V.useStrava(),
       T = [
         [st.cal.length > 0 || !st.profile.avail.shift, 'Dienstplan eintragen', 'cal', () => nav.push('roster')],
+        [!!st.profile.equip, 'Ausrüstung auswählen', 'strength', () => nav.push('kit')],
         [st.events.length > 0, 'Wettkampf oder Ziel mit Datum', 'trophy', () => nav.sheet('eventForm')],
         [Object.keys(st.rec).length > 0, 'Erster Morgen-Check-in', 'clip', () => nav.sheet('checkin')],
         [Object.keys(st.food.days).length > 0, 'Erste Mahlzeit eintragen', 'food', () => nav.sheet('addFood', { d: D.today() })],
